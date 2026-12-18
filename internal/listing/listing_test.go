@@ -1,6 +1,9 @@
 package listing
 
 import (
+	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -102,5 +105,28 @@ func TestReadDoesNotFollowLinks(t *testing.T) {
 		if e.Name == "f.txt" && e.Size != 2 {
 			t.Fatalf("size %d", e.Size)
 		}
+	}
+}
+
+func TestWhy(t *testing.T) {
+	if Why(fs.ErrPermission) != ReasonDenied || Why(fmt.Errorf("open x: %w", fs.ErrNotExist)) != ReasonNotFound || Why(errors.New("odd")) != ReasonOther {
+		t.Fatal("reasons wrong")
+	}
+	_, err := Read(filepath.Join(t.TempDir(), "missing"))
+	if Why(err) != ReasonNotFound {
+		t.Fatalf("missing folder: %v", err)
+	}
+}
+
+func TestLinkTarget(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Symlink("target-folder", filepath.Join(dir, "l")); err != nil {
+		t.Skip("symlinks not available:", err)
+	}
+	if got := LinkTarget(filepath.Join(dir, "l")); got != "target-folder" {
+		t.Fatalf("got %q", got)
+	}
+	if LinkTarget(filepath.Join(dir, "none")) != "" {
+		t.Fatal("non-link should give empty target")
 	}
 }

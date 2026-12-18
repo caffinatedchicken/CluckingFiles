@@ -63,6 +63,7 @@ const (
 
 	ssNoPrefix     = 0x0080
 	ssCenterImage  = 0x0200
+	ssEndEllipsis  = 0x4000
 	ssPathEllipsis = 0x8000
 
 	lvsReport       = 0x0001

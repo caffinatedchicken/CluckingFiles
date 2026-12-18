@@ -1,7 +1,12 @@
-**CluckingFiles 0.1.0-alpha.1 – first look (browse only)**
+**CluckingFiles 0.1.0-alpha.2 – browse only**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
+
+### New in alpha.2
+- Error messages in plain Danish or English ("Access denied – Windows does not allow listing this folder"), with Windows' own text as a detail line. An empty card reader or DVD drive says so.
+- When a link is selected, the status line shows where it points (→ C:\Users).
+- The key hint at the bottom no longer gets cut off; it hides when the window is narrow.
 
 ### What this build does
 - Two panes with your home folder on the left and `C:\` on the right.

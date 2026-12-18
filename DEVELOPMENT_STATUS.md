@@ -1,5 +1,9 @@
 # Development status
 
+## 0.1.0-alpha.2 – M1a polish (2026-12-18)
+- Plain-language errors in both languages (`listing.Why`: denied / not found / drive not ready / other) with the raw error as detail; link target in the status line (`listing.LinkTarget`, reads the link without following it); key hint shortened, hidden below 760 px, labels end with "…" instead of being cut.
+- Tests: `Why`, `LinkTarget`. **Verified on Windows: not yet.**
+
 ## 0.1.0-alpha.1 – M1a: browsing only (2026-12-18)
 - Native Win32 window, two virtual list views (owner data), Danish/English by Windows UI language, DPI-aware (per monitor), long-path aware manifest, own icon.
 - Tab / Enter / Backspace / Ctrl+R / type-to-find; drive list above roots; natural sort; size, date, attributes.

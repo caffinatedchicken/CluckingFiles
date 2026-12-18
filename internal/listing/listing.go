@@ -3,6 +3,8 @@
 package listing
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -251,4 +253,40 @@ func Visible(name string) string {
 		return name
 	}
 	return s
+}
+
+// Reason classifies why a folder or file could not be opened, so the UI can
+// say it in plain words; the raw error is still shown as a detail.
+type Reason int
+
+const (
+	ReasonOther Reason = iota
+	ReasonDenied
+	ReasonNotFound
+	ReasonNotReady // e.g. an empty card reader or DVD drive
+)
+
+// Why returns the Reason for err.
+func Why(err error) Reason {
+	switch {
+	case err == nil:
+		return ReasonOther
+	case errors.Is(err, fs.ErrPermission):
+		return ReasonDenied
+	case errors.Is(err, fs.ErrNotExist):
+		return ReasonNotFound
+	case notReady(err):
+		return ReasonNotReady
+	}
+	return ReasonOther
+}
+
+// LinkTarget returns where a link points, or "" if it cannot be read.
+// Reading the target does not follow it.
+func LinkTarget(path string) string {
+	t, err := os.Readlink(longPath(path))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimPrefix(t, `\??\`)
 }

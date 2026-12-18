@@ -1,6 +1,7 @@
 package listing
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"strings"
@@ -97,4 +98,10 @@ func Drives() []Entry {
 		}
 	}
 	return out
+}
+
+// notReady reports ERROR_NOT_READY (21): a drive without a medium.
+func notReady(err error) bool {
+	var e syscall.Errno
+	return errors.As(err, &e) && e == 21
 }

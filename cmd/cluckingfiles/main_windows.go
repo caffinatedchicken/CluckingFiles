@@ -176,8 +176,8 @@ func create(h HWND) {
 		addColumn(p.list, 3, tr("col.attr"), scale(55), false)
 		panes[i] = p
 	}
-	statusLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage, 0, 300)
-	hintLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|0x2, 0, 301) // SS_RIGHT
+	statusLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis, 0, 300)
+	hintLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis|0x2, 0, 301) // SS_RIGHT
 	setText(hintLbl, tr("hint"))
 
 	home, err := os.UserHomeDir()
@@ -209,9 +209,15 @@ func layout(w, h int) {
 		fixed := scale(95) + scale(125) + scale(55) + scale(26)
 		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
 	}
+	// The status line gets the room it needs; the key hint takes what is left
+	// and disappears when the window is too narrow for it.
 	y := h - stH - gap/2
-	move(statusLbl, gap, y, w/2-gap, stH)
-	move(hintLbl, w/2, y, w/2-gap, stH)
+	hintW := scale(330)
+	if w < scale(760) {
+		hintW = 0
+	}
+	move(statusLbl, gap, y, w-2*gap-hintW, stH)
+	move(hintLbl, w-gap-hintW, y, hintW, stH)
 }
 
 func onNotify(hdr *NMHDR, lp uintptr) uintptr {
@@ -279,7 +285,7 @@ func navigate(p *pane, path, sel string) bool {
 		var err error
 		es, err = listing.Read(path)
 		if err != nil {
-			msgBox(mainWnd, fmt.Sprintf(tr("err.read"), path, err), "CluckingFiles", mbOK|mbIconError)
+			msgBox(mainWnd, errText("err.read", path, err), "CluckingFiles", mbOK|mbIconError)
 			return false
 		}
 	}
@@ -363,7 +369,7 @@ func open(p *pane) {
 			}
 		}
 		if err := shellOpen(mainWnd, full); err != nil {
-			msgBox(mainWnd, fmt.Sprintf(tr("err.open"), full, err), "CluckingFiles", mbOK|mbIconError)
+			msgBox(mainWnd, errText("err.open", full, err), "CluckingFiles", mbOK|mbIconError)
 		}
 	}
 }
@@ -411,7 +417,24 @@ func updateStatus() {
 	if n := int(send(p.list, lvmGetSelCount, 0, 0)); n > 1 {
 		s += " · " + fmt.Sprintf(tr("status.sel"), n)
 	}
+	if i := focused(p.list); i >= 0 && i < len(p.entries) && p.entries[i].Kind == listing.Link {
+		if t := listing.LinkTarget(listing.Join(p.path, p.entries[i].Name)); t != "" {
+			s += "   " + fmt.Sprintf(tr("linkto"), t)
+		}
+	}
 	setText(statusLbl, s)
+}
+
+// errText is a plain-language message in the UI language, with Windows'
+// own error text as a detail line.
+func errText(key, path string, err error) string {
+	why := map[listing.Reason]string{
+		listing.ReasonDenied:   "why.denied",
+		listing.ReasonNotFound: "why.notfound",
+		listing.ReasonNotReady: "why.notready",
+		listing.ReasonOther:    "why.other",
+	}[listing.Why(err)]
+	return fmt.Sprintf(tr(key), listing.Visible(path)) + "\n" + tr(why) + "\n\n" + fmt.Sprintf(tr("detail"), err)
 }
 
 func focused(list HWND) int {

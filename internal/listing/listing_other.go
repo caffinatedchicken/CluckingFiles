@@ -22,3 +22,5 @@ func longPath(p string) string { return p }
 
 // Drives returns no drives outside Windows.
 func Drives() []Entry { return nil }
+
+func notReady(error) bool { return false }

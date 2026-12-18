@@ -7,7 +7,9 @@
 - Spoofing characters in names made visible (`listing.Visible`).
 - Enter on a program asks first (MessageBox); "don't ask again" waits for settings storage.
 - **No file is changed by this build** – the operation engine (M1b) is not started.
-- Tests: listing (parent paths incl. UNC, natural sort, size format, program detection, spoofing, links not followed). **Verified on Windows: not yet** – checklist docs/M1A_TEST.md.
+- Tests: listing (parent paths incl. UNC, natural sort, size format, program detection, spoofing, links not followed).
+- **Verified on Windows (owner, 2026-12-18):** fast smooth scrolling in `C:\Windows\System32`; `C:\Documents and Settings` (compatibility junction with a deny-list ACE) shows "access denied" and stays put, no crash; Task Manager memory 2.7 MB (active private working set) with both panes open, CPU ~0.1 %.
+- Found: the access-denied message mixes Danish and Go's English error text → friendly text with the raw error as detail. Idea: show a selected link's target in the status line ("→ C:\Users").
 
 ## M0 – Planning (2026-12-18)
 - Vision, architecture (AD-1 … AD-7), security rules, roadmap, contributor rules written.

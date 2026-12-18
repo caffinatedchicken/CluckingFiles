@@ -1,8 +1,12 @@
 # Development status
 
+## M1b – plan written (2026-12-18)
+- docs/M1B_PLAN.md: plan → confirm → execute → report; conflict classes incl. cloud placeholders (found on Windows: `C:\comics`, reparse tag 0x9000701A – correctly shown as a normal folder by alpha.2); `.cluckpart` temp files; journal; 18 failure cases with tests; work order new folder/rename → Recycle Bin → copy → move → permanent delete. **No code yet.**
+- Pending small fix: size column too narrow for "<LINK→MAPPE>".
+
 ## 0.1.0-alpha.2 – M1a polish (2026-12-18)
 - Plain-language errors in both languages (`listing.Why`: denied / not found / drive not ready / other) with the raw error as detail; link target in the status line (`listing.LinkTarget`, reads the link without following it); key hint shortened, hidden below 760 px, labels end with "…" instead of being cut.
-- Tests: `Why`, `LinkTarget`. **Verified on Windows: not yet.**
+- Tests: `Why`, `LinkTarget`. **Verified on Windows (owner, 22:36):** plain-language access-denied dialog with detail line, link target "→ C:\Users" in the status line, hint not cut off.
 
 ## 0.1.0-alpha.1 – M1a: browsing only (2026-12-18)
 - Native Win32 window, two virtual list views (owner data), Danish/English by Windows UI language, DPI-aware (per monitor), long-path aware manifest, own icon.

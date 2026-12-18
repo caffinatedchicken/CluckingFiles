@@ -1,0 +1,43 @@
+# Roadmap
+
+Each milestone is released only after it is **verified on real Windows** (a checklist in `docs/`, run by a person, results recorded in DEVELOPMENT_STATUS.md). Reliability before feature count.
+
+## M0 – Planning ✅ (this)
+Vision, architecture, security rules, research, milestones.
+
+## M1 – Local MVP: two panes that never lose a file
+- Window with two panes, drive list, path bar, status line; dark and light theme.
+- Virtual list view: name, size, date, attributes; sorting; folders first.
+- Keyboard: Tab switches pane, Enter opens, Backspace goes up, Insert/Space selects, F5 copy, F6 move/rename, F7 new folder, F8 delete (Recycle Bin), Shift+F8 permanent delete.
+- Operation engine: plan → confirm → execute, conflict handling, progress, cancel, journal.
+- Long paths, link safety, copy-verify-delete for cross-volume moves.
+- Folder refresh on change (`ReadDirectoryChangesW`) for visible folders.
+- **Windows verification:** a checklist covering long paths, junction loops, locked files, cancel at every stage, power-off simulation (kill the process mid-move), Recycle Bin, Unicode names, 100 000-file folder.
+
+## M2 – Daily use
+- Tabs per pane, folder history, bookmarks (local).
+- Quick filter in a pane; search (name, size, date, content) with results as a list.
+- Checksums (SHA-256, SHA-1, MD5 for compatibility) and **verify against `.sha256`/`.sha1`/`.md5` files**.
+- File properties, configurable key bindings.
+
+## M3 – Power tools
+- Transfer queue with pause/resume (restartable copies).
+- Batch rename with live preview and undo.
+- Folder compare (size, date, optional hash).
+- Quick view: text, images.
+
+## M4 – Archives (still no network)
+- ZIP read/write (Go standard library), 7z read (BSD-3 library, see research). Archives browsed like folders.
+- Zip-slip protection; size and ratio limits against archive bombs.
+
+## M5 – Remote (off by default)
+- SFTP first (BSD-licensed Go libraries), then FTPS and WebDAV. Plain FTP only with a visible warning.
+- Server bookmarks; credentials via Windows Credential Manager.
+- Optional proxy (SOCKS5 with remote DNS; CLUCKIFY preset), no silent direct fallback.
+- BAWK manifest describing exactly which network access is used.
+
+## M6 – Later
+Directory synchronisation, duplicate finder, skins, CLUCKLINK compatibility.
+
+## Not planned
+Cloud-drive integrations with vendor accounts, telemetry, auto-update that runs without asking, shell-extension DLLs injected into Explorer.

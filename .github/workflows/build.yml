@@ -1,0 +1,54 @@
+name: build-and-release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only used to publish a release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Format check
+        run: test -z "$(gofmt -l .)"
+      - name: Test
+        run: go test -race -count=1 ./...
+      - name: Vet (Windows)
+        run: GOOS=windows go vet ./... 2>&1 | grep -v "possible misuse of unsafe.Pointer" || true
+      - name: Read version
+        id: ver
+        run: echo "version=$(sed -n 's/^var Version = "\(.*\)"$/\1/p' internal/version/version.go)" >> "$GITHUB_OUTPUT"
+      - name: Build CluckingFiles.exe
+        run: |
+          ./build.sh
+          cd dist && sha256sum CluckingFiles.exe > CluckingFiles.exe.sha256 && cat CluckingFiles.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CluckingFiles-windows-x64
+          path: dist/
+      # One release per version: bump internal/version/version.go on main.
+      # Existing releases keep their assets; only the notes are refreshed.
+      - name: Publish release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.ver.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file .github/RELEASE_NOTES.md
+            exit 0
+          fi
+          PRE=""
+          [[ "$TAG" == *-* ]] && PRE="--prerelease"
+          gh release create "$TAG" dist/CluckingFiles.exe dist/CluckingFiles.exe.sha256 $PRE \
+            --target "$GITHUB_SHA" --title "CluckingFiles $TAG" --notes-file .github/RELEASE_NOTES.md

@@ -1,0 +1,448 @@
+// CluckingFiles – dual-pane file manager for Windows.
+//
+// Milestone 1a: browsing only. Nothing in this build changes any file;
+// copy, move and delete arrive with the operation engine (ARCHITECTURE AD-2).
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"strings"
+	"syscall"
+	"unsafe"
+
+	"github.com/caffinatedchicken/CluckingFiles/internal/listing"
+	"github.com/caffinatedchicken/CluckingFiles/internal/version"
+)
+
+type pane struct {
+	list, label HWND
+	path        string // "" = drive list
+	entries     []listing.Entry
+}
+
+var (
+	mainWnd            HWND
+	panes              [2]*pane
+	active             int
+	statusLbl, hintLbl HWND
+	font               uintptr
+	dpi                = 96
+)
+
+func scale(x int) int { return x * dpi / 96 }
+
+func main() {
+	runtime.LockOSThread()
+	if l, _, _ := kernel32.NewProc("GetUserDefaultUILanguage").Call(); l&0x3FF == 0x06 {
+		lang = "da"
+	}
+	icc := INITCOMMONCONTROLSEX{Size: uint32(unsafe.Sizeof(INITCOMMONCONTROLSEX{})), ICC: 0x1} // ICC_LISTVIEW_CLASSES
+	pInitCommonControls.Call(uintptr(unsafe.Pointer(&icc)))
+
+	inst, _, _ := pGetModuleHandleW.Call(0)
+	cursor, _, _ := pLoadCursorW.Call(0, 32512) // IDC_ARROW
+	icon, _, _ := pLoadIconW.Call(inst, 1)
+	cls := u16("CluckingFilesMain")
+	wc := WNDCLASSEXW{
+		WndProc:    syscall.NewCallback(wndProc),
+		Instance:   inst,
+		Icon:       icon,
+		IconSm:     icon,
+		Cursor:     cursor,
+		Background: 16, // COLOR_BTNFACE + 1
+		ClassName:  cls,
+	}
+	wc.Size = uint32(unsafe.Sizeof(wc))
+	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
+
+	title := fmt.Sprintf(tr("title"), version.Version)
+	pCreateWindowExW.Call(0, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(u16(title))),
+		wsOverlappedWindow|wsVisible|wsClipChildren,
+		cwUseDefault, cwUseDefault, uintptr(scale(1100)), uintptr(scale(700)), 0, 0, inst, 0)
+
+	var m MSG
+	for {
+		r, _, _ := pGetMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
+		if int32(r) <= 0 {
+			break
+		}
+		if m.Message == wmKeyDown && handleKey(m.Hwnd, m.WParam) {
+			continue
+		}
+		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
+		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
+	}
+}
+
+// handleKey takes the pane keys before the list view sees them.
+func handleKey(h HWND, vk uintptr) bool {
+	i := paneOf(h)
+	if i < 0 {
+		return false
+	}
+	switch {
+	case vk == vkTab:
+		other := 1 - i
+		setActive(other)
+		pSetFocus.Call(panes[other].list)
+		return true
+	case vk == vkBack:
+		goUp(panes[i])
+		return true
+	case vk == vkR && keyDown(vkCtrl), vk == vkF5 && keyDown(vkCtrl):
+		refresh(panes[i])
+		return true
+	}
+	return false
+}
+
+func paneOf(h HWND) int {
+	for i, p := range panes {
+		if p != nil && p.list == h {
+			return i
+		}
+	}
+	return -1
+}
+
+func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
+	switch msg {
+	case wmCreate:
+		mainWnd = h
+		if pGetDpiForWindow.Find() == nil {
+			if d, _, _ := pGetDpiForWindow.Call(h); d != 0 {
+				dpi = int(d)
+			}
+		}
+		makeFont()
+		create(h)
+		return 0
+	case wmSize:
+		layout(int(lp&0xFFFF), int(lp>>16&0xFFFF))
+		return 0
+	case wmDpiChanged:
+		dpi = int(wp >> 16 & 0xFFFF)
+		makeFont()
+		for _, c := range allControls() {
+			send(c, wmSetFont, font, 1)
+		}
+		r := (*[4]int32)(unsafe.Pointer(lp))
+		pSetWindowPos.Call(h, 0, uintptr(r[0]), uintptr(r[1]), uintptr(r[2]-r[0]), uintptr(r[3]-r[1]), 0x14) // NOZORDER|NOACTIVATE
+		return 0
+	case wmNotify:
+		return onNotify((*NMHDR)(unsafe.Pointer(lp)), lp)
+	case wmDestroy:
+		pPostQuitMessage.Call(0)
+		return 0
+	}
+	r, _, _ := pDefWindowProcW.Call(h, uintptr(msg), wp, lp)
+	return r
+}
+
+func makeFont() {
+	if font != 0 {
+		pDeleteObject.Call(font)
+	}
+	font, _, _ = pCreateFontW.Call(uintptr(int(-scale(12))), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0,
+		uintptr(unsafe.Pointer(u16("Segoe UI"))))
+}
+
+func allControls() []HWND {
+	out := []HWND{statusLbl, hintLbl}
+	for _, p := range panes {
+		out = append(out, p.list, p.label)
+	}
+	return out
+}
+
+func child(parent HWND, class string, style uintptr, ex uintptr, id int) HWND {
+	h, _, _ := pCreateWindowExW.Call(ex, uintptr(unsafe.Pointer(u16(class))), 0,
+		wsChild|wsVisible|style, 0, 0, 10, 10, parent, uintptr(id), 0, 0)
+	send(h, wmSetFont, font, 1)
+	return h
+}
+
+func create(h HWND) {
+	for i := range panes {
+		p := &pane{}
+		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis, 0, 100+i)
+		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
+		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf)
+		addColumn(p.list, 0, tr("col.name"), scale(300), false)
+		addColumn(p.list, 1, tr("col.size"), scale(95), true)
+		addColumn(p.list, 2, tr("col.date"), scale(125), false)
+		addColumn(p.list, 3, tr("col.attr"), scale(55), false)
+		panes[i] = p
+	}
+	statusLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage, 0, 300)
+	hintLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|0x2, 0, 301) // SS_RIGHT
+	setText(hintLbl, tr("hint"))
+
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = `C:\`
+	}
+	navigate(panes[0], home, "")
+	navigate(panes[1], `C:\`, "")
+	setActive(0)
+	pSetFocus.Call(panes[0].list)
+}
+
+func addColumn(list HWND, i int, title string, width int, right bool) {
+	c := LVCOLUMNW{Mask: lvcfText | lvcfWidth | lvcfFmt, Cx: int32(width), Text: u16(title)}
+	if right {
+		c.Fmt = lvcfmtRgt
+	}
+	send(list, lvmInsertColumnW, uintptr(i), uintptr(unsafe.Pointer(&c)))
+}
+
+func layout(w, h int) {
+	gap, lblH, stH := scale(6), scale(24), scale(24)
+	half := (w - 3*gap) / 2
+	listH := h - lblH - stH - 3*gap
+	for i, p := range panes {
+		x := gap + i*(half+gap)
+		move(p.label, x, gap, half, lblH)
+		move(p.list, x, gap+lblH, half, listH)
+		fixed := scale(95) + scale(125) + scale(55) + scale(26)
+		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
+	}
+	y := h - stH - gap/2
+	move(statusLbl, gap, y, w/2-gap, stH)
+	move(hintLbl, w/2, y, w/2-gap, stH)
+}
+
+func onNotify(hdr *NMHDR, lp uintptr) uintptr {
+	i := paneOf(hdr.HwndFrom)
+	if i < 0 {
+		return 0
+	}
+	p := panes[i]
+	switch hdr.Code {
+	case lvnGetDispInfo:
+		di := (*NMLVDISPINFOW)(unsafe.Pointer(lp))
+		if di.Item.Mask&lvifText != 0 && int(di.Item.Item) < len(p.entries) {
+			writeText(di.Item.Text, di.Item.TextMax, cell(p.entries[di.Item.Item], int(di.Item.SubItem)))
+		}
+	case lvnODFindItem:
+		return uintptr(findItem(p, (*NMLVFINDITEMW)(unsafe.Pointer(lp))))
+	case nmReturn, nmDblClk:
+		open(p)
+	case nmSetFocus:
+		setActive(i)
+	case lvnItemChanged:
+		if i == active {
+			updateStatus()
+		}
+	}
+	return 0
+}
+
+func cell(e listing.Entry, col int) string {
+	switch col {
+	case 0:
+		return listing.Visible(e.Name)
+	case 1:
+		switch e.Kind {
+		case listing.Up:
+			return tr("up")
+		case listing.Drive:
+			return tr("drive")
+		case listing.Dir:
+			return tr("dir")
+		case listing.Link:
+			if e.LinkTo {
+				return tr("linkdir")
+			}
+			return tr("link")
+		}
+		return listing.FormatSize(e.Size)
+	case 2:
+		if e.Mod.IsZero() {
+			return ""
+		}
+		return e.Mod.Format("2006-01-02 15:04")
+	case 3:
+		return e.Attr
+	}
+	return ""
+}
+
+// navigate shows path in p and selects the entry named sel (or the first).
+func navigate(p *pane, path, sel string) bool {
+	var es []listing.Entry
+	if path == "" {
+		es = listing.Drives()
+	} else {
+		var err error
+		es, err = listing.Read(path)
+		if err != nil {
+			msgBox(mainWnd, fmt.Sprintf(tr("err.read"), path, err), "CluckingFiles", mbOK|mbIconError)
+			return false
+		}
+	}
+	p.path, p.entries = path, es
+	send(p.list, lvmSetItemCount, uintptr(len(es)), 0)
+	pInvalidateRect.Call(p.list, 0, 1)
+	idx := 0
+	for j, e := range es {
+		if sel != "" && strings.EqualFold(e.Name, sel) {
+			idx = j
+			break
+		}
+	}
+	selectOnly(p.list, idx)
+	updateLabels()
+	updateStatus()
+	return true
+}
+
+// refresh re-reads the folder; if it is gone, it walks up to the nearest
+// folder that still exists and says so.
+func refresh(p *pane) {
+	sel := ""
+	if i := focused(p.list); i >= 0 && i < len(p.entries) {
+		sel = p.entries[i].Name
+	}
+	path := p.path
+	for path != "" {
+		if _, err := os.Stat(path); err == nil {
+			break
+		}
+		path = listing.Parent(path)
+	}
+	if path != p.path {
+		setText(statusLbl, fmt.Sprintf(tr("err.notfound"), p.path, nameOrDrives(path)))
+		navigate(p, path, "")
+		return
+	}
+	navigate(p, path, sel)
+}
+
+func nameOrDrives(p string) string {
+	if p == "" {
+		return tr("drives")
+	}
+	return p
+}
+
+func goUp(p *pane) {
+	if p.path == "" {
+		return
+	}
+	parent := listing.Parent(p.path)
+	child := listing.BaseName(p.path)
+	if parent == "" {
+		child = strings.TrimRight(p.path, `\`) + `\`
+	}
+	navigate(p, parent, child)
+}
+
+func open(p *pane) {
+	i := focused(p.list)
+	if i < 0 || i >= len(p.entries) {
+		return
+	}
+	e := p.entries[i]
+	switch {
+	case e.Kind == listing.Up:
+		goUp(p)
+	case e.Kind == listing.Drive:
+		navigate(p, e.Name, "")
+	case e.IsContainer():
+		navigate(p, listing.Join(p.path, e.Name), "")
+	default:
+		full := listing.Join(p.path, e.Name)
+		if listing.IsProgram(e.Name) {
+			// Decision 2026-12-18: Enter runs programs after a question. The
+			// "don't ask again" checkbox needs settings storage (next build).
+			if msgBox(mainWnd, fmt.Sprintf(tr("run.q"), listing.Visible(full)), tr("run.title"), mbYesNo|mbIconQuestion) != idYes {
+				return
+			}
+		}
+		if err := shellOpen(mainWnd, full); err != nil {
+			msgBox(mainWnd, fmt.Sprintf(tr("err.open"), full, err), "CluckingFiles", mbOK|mbIconError)
+		}
+	}
+}
+
+func setActive(i int) {
+	if active == i {
+		updateLabels()
+		return
+	}
+	active = i
+	updateLabels()
+	updateStatus()
+}
+
+func updateLabels() {
+	for i, p := range panes {
+		if p == nil {
+			continue
+		}
+		mark := "   "
+		if i == active {
+			mark = "▶ "
+		}
+		setText(p.label, mark+nameOrDrives(p.path))
+	}
+}
+
+func updateStatus() {
+	p := panes[active]
+	if p == nil {
+		return
+	}
+	dirs, files := 0, 0
+	var size int64
+	for _, e := range p.entries {
+		switch {
+		case e.Kind == listing.File:
+			files++
+			size += e.Size
+		case e.Kind != listing.Up:
+			dirs++
+		}
+	}
+	s := fmt.Sprintf(tr("status"), dirs, files, listing.FormatSize(size))
+	if n := int(send(p.list, lvmGetSelCount, 0, 0)); n > 1 {
+		s += " · " + fmt.Sprintf(tr("status.sel"), n)
+	}
+	setText(statusLbl, s)
+}
+
+func focused(list HWND) int {
+	return int(int32(send(list, lvmGetNextItem, ^uintptr(0), lvniFocused)))
+}
+
+func selectOnly(list HWND, i int) {
+	clear := LVITEMW{StateMask: lvisSelected | lvisFocused}
+	send(list, lvmSetItemState, ^uintptr(0), uintptr(unsafe.Pointer(&clear)))
+	it := LVITEMW{StateMask: lvisSelected | lvisFocused, State: lvisSelected | lvisFocused}
+	send(list, lvmSetItemState, uintptr(i), uintptr(unsafe.Pointer(&it)))
+	send(list, lvmEnsureVisible, uintptr(i), 0)
+}
+
+// findItem answers type-to-find in an owner-data list: the next entry whose
+// name starts with the typed text, wrapping around.
+func findItem(p *pane, f *NMLVFINDITEMW) int {
+	if f.Info.Flags&lvfiString == 0 || f.Info.Text == nil || len(p.entries) == 0 {
+		return -1
+	}
+	want := strings.ToLower(ptrString(f.Info.Text, 260))
+	n := len(p.entries)
+	start := int(f.Start)
+	if start < 0 || start >= n {
+		start = 0
+	}
+	for k := 0; k < n; k++ {
+		j := (start + k) % n
+		if strings.HasPrefix(strings.ToLower(p.entries[j].Name), want) {
+			return j
+		}
+	}
+	return -1
+}

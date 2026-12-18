@@ -38,6 +38,7 @@ Vision, architecture, security rules, research, milestones.
 - Optional proxy (SOCKS5 with remote DNS; CLUCKIFY preset), no silent direct fallback.
 - BAWK manifest describing exactly which network access is used.
 - **Any-to-any transfers (idea, owner 2026-12-18):** every pane can be a provider (local, FTP/SFTP, cloud); F5 between two panes copies between them. True FXP (server to server, no data through the PC) only FTP↔FTP; same-provider server-side copy where the provider offers it; everything else streams through the PC (download and upload at once) – shown in the plan. Cloud providers via an **optional, user-installed `rclone.exe`** (MIT) so the base exe stays small; FTP/SFTP built in. Proton Drive via rclone is beta and has no official API – to be checked against Proton's official Drive CLI when M5 starts.
+- **Server-side transfers via your own server (idea, owner 2026-12-18):** when one side is a server you have SSH access to, CluckingFiles sends the *command* (lftp `mirror --use-pget-n`, aria2c, rclone) to that server, which pulls from the other side segmented; the PC only orchestrates and shows progress. First use case: audiobook on an FTP server → Audiobookshelf library folder on the owner's Kimsufi server (Audiobookshelf picks it up by watching its library folder). Passwords never on a command line (prompt/netrc/agent).
 
 ## M6 – Later
 Directory synchronisation, duplicate finder, skins, CLUCKLINK compatibility.

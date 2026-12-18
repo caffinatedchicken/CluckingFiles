@@ -37,6 +37,7 @@ Vision, architecture, security rules, research, milestones.
 - Server bookmarks; credentials via Windows Credential Manager.
 - Optional proxy (SOCKS5 with remote DNS; CLUCKIFY preset), no silent direct fallback.
 - BAWK manifest describing exactly which network access is used.
+- **Any-to-any transfers (idea, owner 2026-12-18):** every pane can be a provider (local, FTP/SFTP, cloud); F5 between two panes copies between them. True FXP (server to server, no data through the PC) only FTP↔FTP; same-provider server-side copy where the provider offers it; everything else streams through the PC (download and upload at once) – shown in the plan. Cloud providers via an **optional, user-installed `rclone.exe`** (MIT) so the base exe stays small; FTP/SFTP built in. Proton Drive via rclone is beta and has no official API – to be checked against Proton's official Drive CLI when M5 starts.
 
 ## M6 – Later
 Directory synchronisation, duplicate finder, skins, CLUCKLINK compatibility.

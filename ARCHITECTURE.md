@@ -59,6 +59,12 @@ Conflicts found during execution that were not in the plan (a file appeared, a f
 
 Milestones 1–4 contain **no network code** at all. From milestone 5, remote providers exist but are disabled until the user turns them on. When on: optional proxy (SOCKS5, e.g. CLUCKIFY), **no silent direct fallback** if the proxy is down, credentials only via Windows Credential Manager/DPAPI, never in plain text.
 
+## AD-8 Clipboard, context menu, running programs
+
+- **Clipboard** uses the standard Windows file formats (`CF_HDROP` + preferred drop effect), so copy/cut/paste works both ways with Explorer. Paste is an ordinary operation: it is planned and confirmed like F5/F6.
+- **Right-click menu** is CluckingFiles' own (copy, cut, paste, delete, rename, properties). The Windows shell menu (`IContextMenu`) loads other programs' shell extensions into our process, which costs stability and memory; it may come later as an opt-in submenu, never as the default.
+- **Enter on a program** runs it via `ShellExecuteExW` after a question *Run this program?* with *Don't ask again* (a setting that can be turned back on). Windows' own protection (SmartScreen, Mark-of-the-Web) still applies, because the file is started the normal Windows way.
+
 ## AD-7 Resource use
 
 - No background indexing. Folder watching (`ReadDirectoryChangesW`) only for the folders shown.

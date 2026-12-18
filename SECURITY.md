@@ -27,7 +27,7 @@ A file manager has access to everything. The biggest risk is not an attacker –
 | Alternate data streams hiding content | shown in properties; preserved on copy |
 | Archive with `../` paths (zip slip) – milestone 4 | every entry path is checked to stay inside the target folder before anything is written |
 | Malicious remote server – milestone 5 | host key pinning for SFTP (ask on first use, refuse on change); TLS verified for FTPS/WebDAV, no "ignore certificate" default |
-| Running a file the user only meant to select | Enter on a file opens it only by explicit setting; executables from untrusted locations get a confirmation (Mark-of-the-Web respected) |
+| Running a file the user only meant to select | Enter on a program asks *Run this program?* (can be turned off by the user); programs are started through Windows (`ShellExecuteEx`), so SmartScreen and Mark-of-the-Web warnings still apply |
 
 ## Dependencies
 

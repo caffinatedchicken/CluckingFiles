@@ -8,7 +8,9 @@ Vision, architecture, security rules, research, milestones.
 ## M1 – Local MVP: two panes that never lose a file
 - Window with two panes, drive list, path bar, status line; dark and light theme.
 - Virtual list view: name, size, date, attributes; sorting; folders first.
-- Keyboard: Tab switches pane, Enter opens, Backspace goes up, Insert/Space selects, F5 copy, F6 move/rename, F7 new folder, F8 delete (Recycle Bin), Shift+F8 permanent delete.
+- Keyboard: Tab switches pane, Enter opens, Backspace goes up, Insert/Space selects, F5 copy, F6 move/rename, F7 new folder, F8 delete (Recycle Bin), Shift+F8 permanent delete – plus Windows keys: Ctrl+C/X/V (clipboard, also to and from Explorer), Delete, F2 rename, Alt+Enter properties.
+- Right-click menu: copy, cut, paste, delete, rename, properties.
+- Enter on a program runs it after a confirmation with *Don't ask again*.
 - Operation engine: plan → confirm → execute, conflict handling, progress, cancel, journal.
 - Long paths, link safety, copy-verify-delete for cross-volume moves.
 - Folder refresh on change (`ReadDirectoryChangesW`) for visible folders.

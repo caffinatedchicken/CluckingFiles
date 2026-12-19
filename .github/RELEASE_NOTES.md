@@ -1,20 +1,19 @@
-**CluckingFiles 0.1.0-alpha.2 – browse only**
+**CluckingFiles 0.1.0-alpha.3 – new folder and rename**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
-### New in alpha.2
-- Error messages in plain Danish or English ("Access denied – Windows does not allow listing this folder"), with Windows' own text as a detail line. An empty card reader or DVD drive says so.
-- When a link is selected, the status line shows where it points (→ C:\Users).
-- The key hint at the bottom no longer gets cut off; it hides when the window is narrow.
+**This is the first build that changes files** – only by creating folders and renaming. Try it on a test folder first.
 
-### What this build does
-- Two panes with your home folder on the left and `C:\` on the right.
-- **Tab** switches pane, **Enter** opens a folder or file, **Backspace** goes up (above a drive: the drive list), **Ctrl+R** refreshes, typing a name jumps to it.
-- Folders first, natural sort (file2 before file10), size, date and attributes.
-- Links and junctions are marked `<LINK>` / `<LINK→DIR>`.
-- Hidden spoofing characters in names (right-to-left override, zero-width, trailing dots/spaces) are shown, not hidden.
-- **Enter on a program asks before running it.** Windows' SmartScreen still applies.
+### New in alpha.3
+- **F7** new folder, **F2** (or Shift+F6) rename. A small box asks for the name; for files only the part before the extension is selected.
+- **Rename never replaces anything.** If the name is taken, nothing happens and you are told. Changing only upper/lower case (photo.JPG → photo.jpg) works.
+- Names Windows would mangle are refused with a plain explanation: `< > : " / \ | ? *`, reserved names (CON, NUL, COM1 … also `NUL.txt`), a trailing space or dot, more than 255 characters, and invisible direction or zero-width characters that make a name look like something else.
+- Renaming a link renames the link itself, never what it points to.
+- Long paths (over 260 characters) work.
+- **Right-click menu** (also the menu key or Shift+F10): Open, Rename, New folder. Copy, cut, paste, delete and properties are shown greyed out until they arrive.
+- F5, F6, F8 and Delete say "comes in the next builds – nothing was changed".
+- Wider size column, so `<LINK→MAPPE>` fits.
 
 ### What it does not do yet
-**Nothing in this build changes any file.** Copy, move, rename, delete and new folder come with the operation engine in the next builds. The "don't ask again" checkbox for programs comes with settings storage.
+Copy, move and delete (next M1b steps). The "don't ask again" checkbox for programs comes with settings storage.

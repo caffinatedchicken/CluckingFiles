@@ -10,7 +10,21 @@ permissions:
   contents: read
 
 jobs:
+  # Runs every test on real Windows too (MoveFileExW, long paths, links).
+  test-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Test
+        run: go test -count=1 -v ./internal/...
+
   build:
+    needs: test-windows
     runs-on: ubuntu-latest
     permissions:
       contents: write # only used to publish a release

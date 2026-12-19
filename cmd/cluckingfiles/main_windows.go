@@ -1,10 +1,11 @@
 // CluckingFiles – dual-pane file manager for Windows.
 //
-// Milestone 1a: browsing only. Nothing in this build changes any file;
-// copy, move and delete arrive with the operation engine (ARCHITECTURE AD-2).
+// Milestone 1b-1: browsing, new folder and rename. Every change goes through
+// internal/ops; copy, move and delete follow in the next M1b steps.
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"runtime"
@@ -13,6 +14,7 @@ import (
 	"unsafe"
 
 	"github.com/caffinatedchicken/CluckingFiles/internal/listing"
+	"github.com/caffinatedchicken/CluckingFiles/internal/ops"
 	"github.com/caffinatedchicken/CluckingFiles/internal/version"
 )
 
@@ -94,6 +96,18 @@ func handleKey(h HWND, vk uintptr) bool {
 	case vk == vkR && keyDown(vkCtrl), vk == vkF5 && keyDown(vkCtrl):
 		refresh(panes[i])
 		return true
+	case vk == vkF7:
+		newFolder(panes[i])
+		return true
+	case vk == vkF2, vk == vkF6 && keyDown(vkShift):
+		renameItem(panes[i])
+		return true
+	case vk == vkF6, vk == vkF5, vk == vkF8, vk == vkDelete:
+		setText(statusLbl, tr("notyet"))
+		return true
+	case vk == vkApps, vk == vkF10 && keyDown(vkShift):
+		contextMenu(i)
+		return true
 	}
 	return false
 }
@@ -171,7 +185,7 @@ func create(h HWND) {
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf)
 		addColumn(p.list, 0, tr("col.name"), scale(300), false)
-		addColumn(p.list, 1, tr("col.size"), scale(95), true)
+		addColumn(p.list, 1, tr("col.size"), scale(115), true)
 		addColumn(p.list, 2, tr("col.date"), scale(125), false)
 		addColumn(p.list, 3, tr("col.attr"), scale(55), false)
 		panes[i] = p
@@ -206,7 +220,7 @@ func layout(w, h int) {
 		x := gap + i*(half+gap)
 		move(p.label, x, gap, half, lblH)
 		move(p.list, x, gap+lblH, half, listH)
-		fixed := scale(95) + scale(125) + scale(55) + scale(26)
+		fixed := scale(115) + scale(125) + scale(55) + scale(26)
 		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
 	}
 	// The status line gets the room it needs; the key hint takes what is left
@@ -236,6 +250,9 @@ func onNotify(hdr *NMHDR, lp uintptr) uintptr {
 		return uintptr(findItem(p, (*NMLVFINDITEMW)(unsafe.Pointer(lp))))
 	case nmReturn, nmDblClk:
 		open(p)
+	case nmRClick:
+		setActive(i)
+		contextMenu(i)
 	case nmSetFocus:
 		setActive(i)
 	case lvnItemChanged:
@@ -468,4 +485,129 @@ func findItem(p *pane, f *NMLVFINDITEMW) int {
 		}
 	}
 	return -1
+}
+
+// ---- M1b-1: new folder and rename ----
+
+func otherShowing(p *pane) *pane {
+	for _, q := range panes {
+		if q != p && strings.EqualFold(q.path, p.path) {
+			return q
+		}
+	}
+	return nil
+}
+
+func afterChange(p *pane, sel string) {
+	navigate(p, p.path, sel)
+	if q := otherShowing(p); q != nil {
+		refresh(q)
+	}
+}
+
+func newFolder(p *pane) {
+	if p.path == "" {
+		setText(statusLbl, tr("ops.nodrive"))
+		return
+	}
+	name := tr("ops.newname")
+	for {
+		var ok bool
+		name, ok = askName(mainWnd, tr("ops.newtitle"), fmt.Sprintf(tr("ops.newprompt"), listing.Visible(p.path)), name, 0)
+		if !ok {
+			return
+		}
+		if _, err := ops.NewFolder(p.path, name); err != nil {
+			msgBox(mainWnd, opErr(name, err), tr("ops.newtitle"), mbOK|mbIconWarning)
+			continue
+		}
+		afterChange(p, name)
+		return
+	}
+}
+
+func renameItem(p *pane) {
+	i := focused(p.list)
+	if p.path == "" || i < 0 || i >= len(p.entries) {
+		return
+	}
+	e := p.entries[i]
+	if e.Kind == listing.Up || e.Kind == listing.Drive {
+		return
+	}
+	sel := 0
+	if e.Kind == listing.File {
+		if dot := strings.LastIndexByte(e.Name, '.'); dot > 0 {
+			sel = len(syscall.StringToUTF16(e.Name[:dot])) - 1
+		}
+	}
+	name := e.Name
+	for {
+		var ok bool
+		name, ok = askName(mainWnd, tr("ops.rentitle"), fmt.Sprintf(tr("ops.renprompt"), listing.Visible(e.Name)), name, sel)
+		if !ok || name == e.Name {
+			return
+		}
+		if err := ops.Rename(p.path, e.Name, name); err != nil {
+			msgBox(mainWnd, opErr(name, err), tr("ops.rentitle"), mbOK|mbIconWarning)
+			sel = 0
+			continue
+		}
+		afterChange(p, name)
+		return
+	}
+}
+
+// opErr explains in plain language why nothing was changed.
+func opErr(name string, err error) string {
+	var ne *ops.NameError
+	switch {
+	case errors.As(err, &ne):
+		return fmt.Sprintf(tr("ops.badname"), listing.Visible(name)) + "\n" + tr(fmt.Sprintf("name.%d", ne.Problem))
+	case errors.Is(err, ops.ErrExists):
+		return fmt.Sprintf(tr("ops.exists"), listing.Visible(name))
+	}
+	return errText("ops.failed", name, err)
+}
+
+func contextMenu(i int) {
+	p := panes[i]
+	menu, _, _ := pCreatePopupMenu.Call()
+	if menu == 0 {
+		return
+	}
+	defer pDestroyMenu.Call(menu)
+	hasItem := false
+	if f := focused(p.list); p.path != "" && f >= 0 && f < len(p.entries) {
+		k := p.entries[f].Kind
+		hasItem = k != listing.Up && k != listing.Drive
+	}
+	add := func(id int, key string, on bool) {
+		flags := uintptr(mfString)
+		if !on {
+			flags |= mfGrayed
+		}
+		pAppendMenuW.Call(menu, flags, uintptr(id), uintptr(unsafe.Pointer(u16(tr(key)))))
+	}
+	add(1, "menu.open", hasItem)
+	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
+	add(2, "menu.copy", false)
+	add(3, "menu.cut", false)
+	add(4, "menu.paste", false)
+	add(5, "menu.delete", false)
+	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
+	add(6, "menu.rename", hasItem)
+	add(7, "menu.newfolder", p.path != "")
+	add(8, "menu.props", false)
+	var pt POINT
+	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
+	cmd, _, _ := pTrackPopupMenu.Call(menu, tpmReturnCmd|tpmRightButton, uintptr(pt.X), uintptr(pt.Y), 0, mainWnd, 0)
+	switch cmd {
+	case 1:
+		open(p)
+	case 6:
+		renameItem(p)
+	case 7:
+		newFolder(p)
+	}
 }

@@ -39,6 +39,11 @@ var (
 	pInitCommonControls = comctl32.NewProc("InitCommonControlsEx")
 	pShellExecuteW      = shell32.NewProc("ShellExecuteW")
 	pGetModuleHandleW   = kernel32.NewProc("GetModuleHandleW")
+	pCreatePopupMenu    = user32.NewProc("CreatePopupMenu")
+	pDestroyMenu        = user32.NewProc("DestroyMenu")
+	pAppendMenuW        = user32.NewProc("AppendMenuW")
+	pTrackPopupMenu     = user32.NewProc("TrackPopupMenu")
+	pGetCursorPos       = user32.NewProc("GetCursorPos")
 )
 
 type HWND = uintptr
@@ -100,11 +105,25 @@ const (
 	mbDefButton2   = 0x100
 	idYes          = 6
 
-	vkBack = 0x08
-	vkTab  = 0x09
-	vkF5   = 0x74
-	vkR    = 0x52
-	vkCtrl = 0x11
+	mfString       = 0x0000
+	mfGrayed       = 0x0001
+	mfSeparator    = 0x0800
+	tpmReturnCmd   = 0x0100
+	tpmRightButton = 0x0002
+
+	vkShift  = 0x10
+	vkDelete = 0x2E
+	vkApps   = 0x5D
+	vkF2     = 0x71
+	vkF6     = 0x75
+	vkF7     = 0x76
+	vkF8     = 0x77
+	vkF10    = 0x79
+	vkBack   = 0x08
+	vkTab    = 0x09
+	vkF5     = 0x74
+	vkR      = 0x52
+	vkCtrl   = 0x11
 )
 
 // Notification codes (negative values as the uint32 Windows sends).
@@ -112,6 +131,7 @@ var (
 	nmDblClk       = uint32(0xFFFFFFFD) // -3
 	nmReturn       = uint32(0xFFFFFFFC) // -4
 	nmSetFocus     = uint32(0xFFFFFFF9) // -7
+	nmRClick       = uint32(0xFFFFFFFB) // -5
 	lvnItemChanged = uint32(0xFFFFFF9B) // -101
 	lvnGetDispInfo = uint32(0xFFFFFF4F) // -177
 	lvnODFindItem  = uint32(0xFFFFFF4D) // -179

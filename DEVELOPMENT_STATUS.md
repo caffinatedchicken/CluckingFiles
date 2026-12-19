@@ -1,5 +1,11 @@
 # Development status
 
+## 0.1.0-alpha.3 – M1b-1: new folder and rename (2026-12-19)
+- `internal/ops` (first package that changes files): `CheckName` (empty, `.`/`..`, forbidden characters and control characters, reserved names also with extension and `COM¹²³`, trailing space/dot, >255 UTF-16 units, direction/zero-width characters), `NewFolder` (never touches an existing item), `Rename` via `MoveFileExW` **without** replace (Windows refuses atomically; `os.Rename` is not used because it replaces on Windows), case-only rename allowed, links renamed themselves, `\\?\` prefix for long paths.
+- GUI: F7, F2 / Shift+F6, modal name box (Enter/Esc/Tab), right-click and menu-key context menu (copy/cut/paste/delete/properties greyed), other pane refreshes when it shows the same folder, size column wider (`<LINK→MAPPE>`).
+- **Tested:** ops unit tests pass on Linux (incl. `-race`); a new `windows-latest` CI job runs them on Windows before the exe is built. **GUI not tested here** (Wine crashes in the build environment) – checklist docs/M1B1_TEST.md for the owner.
+- **Not verified on Windows yet.**
+
 ## Remote / FXP – plan written (2026-12-19)
 - Owner's brief "Advanced File Transfer & FXP" turned into docs/TRANSFER_PLAN.md: provider interface, GUI-free transfer engine (M3a), server manager, per-profile proxy routes with Proxy Lock, FXP and secure FXP with disclosure, relayed cross-protocol transfers, test plan, milestones M3a–M5f.
 - Libraries researched (docs/RESEARCH.md): jlaffaye/ftp (ISC), studio-b12/gowebdav (BSD-3), pkg/sftp (BSD-2), x/net/proxy (BSD-3); FXP has no Go library and needs own control commands.

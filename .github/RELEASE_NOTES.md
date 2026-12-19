@@ -1,16 +1,19 @@
-**CluckingFiles 0.1.0-alpha.7 – copy**
+**CluckingFiles 0.1.0-alpha.8 – copy**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
 
+### Changed in alpha.8 (found by the owner testing alpha.7)
+- The copy question now has **buttons that say what they do**. Before, a name conflict used Yes/No/Cancel where "No" meant "keep both" – pressing "No" made a `(2)` copy, which nobody would expect. Now it is one question with *Copy / Cancel*, or when names already exist *Skip existing / Keep both – copy as (2) / Cancel*. Enter = the first button, Esc = Cancel.
+
 ### Fixed in alpha.7 (found by the owner testing alpha.6)
 - **Esc did not stop a copy.** After a question box the keyboard focus sat on the main window instead of a list, so Esc (and F-keys) went nowhere. Esc now cancels a running copy wherever the focus is, and the focus goes back to the active list after every question box.
 
 ### New in alpha.6 – copy (F5)
 - **F5** (or right-click → *Copy to other pane*) copies the selected items to the folder in the other pane. One question first: what, where to, how many files and folders, how much.
-- **Nothing is ever overwritten.** If something with the same name is already there you choose: *Yes* = skip it, *No* = keep both (the copy becomes `name (2).ext`), *Cancel* = copy nothing.
+- **Nothing is ever overwritten.** If something with the same name is already there you choose: *Skip existing*, *Keep both – copy as (2)*, or *Cancel*.
 - Every file is written as `name.cluckpart` and only gets its real name when it is complete and its size is checked – a half file never looks finished.
 - **Esc cancels** while copying. Files that were finished stay; the one in progress is removed. Closing the window during a copy cancels it the same way first.
 - Progress in the status line: percent, files, current file name.

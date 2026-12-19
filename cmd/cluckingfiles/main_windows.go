@@ -816,11 +816,12 @@ func copyItems(p *pane) {
 	if plan.Links > 0 {
 		q += "\n" + fmt.Sprintf(tr("copy.links"), plan.Links)
 	}
-	if msgBox(mainWnd, q, tr("copy.title"), mbYesNo|mbIconQuestion) != idYes {
-		return
-	}
 	mode := ops.ConflictSkip
-	if len(plan.Conflicts) > 0 {
+	if len(plan.Conflicts) == 0 {
+		if askChoice(mainWnd, tr("copy.title"), q, []string{tr("btn.copy"), tr("cancel")}) != 0 {
+			return
+		}
+	} else {
 		list := ""
 		for k, n := range plan.Conflicts {
 			if k == 6 {
@@ -829,10 +830,11 @@ func copyItems(p *pane) {
 			}
 			list += "\n  " + listing.Visible(n)
 		}
-		switch msgBox(mainWnd, fmt.Sprintf(tr("copy.conflict"), len(plan.Conflicts), list), tr("copy.title"), mbYesNoCancel|mbIconQuestion) {
-		case idYes:
+		q += "\n\n" + fmt.Sprintf(tr("copy.conflict"), len(plan.Conflicts)) + list
+		switch askChoice(mainWnd, tr("copy.title"), q, []string{tr("btn.skip"), tr("btn.keepboth"), tr("cancel")}) {
+		case 0:
 			mode = ops.ConflictSkip
-		case idNo:
+		case 1:
 			mode = ops.ConflictKeepBoth
 		default:
 			return

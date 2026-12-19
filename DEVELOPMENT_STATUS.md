@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.8 – copy question with labelled buttons (2026-12-19)
+- **Owner test of alpha.7 (23:19–23:20):** copying a file that already existed gave `Stream (2).mp4` next to `Stream.mp4`; the owner did not experience it as a question about the existing file and pressed "No" – which, in the Yes/No/Cancel box, meant "keep both". **Finding: a "No" button that creates a file is a design error.**
+- **Change:** new `askChoice` box with labelled buttons; copy is one question: *Copy / Cancel*, or with conflicts *Skip existing / Keep both – copy as (2) / Cancel* (text states that nothing is overwritten). Enter = first button, Esc and the close box = Cancel.
+- Not yet re-tested on Windows.
+
 ## 0.1.0-alpha.7 – fix: Esc did not cancel a copy (2026-12-19)
 - **Owner test of alpha.6 (23:12):** F5 copy of a file worked. **Esc during a 1.9 GB copy did not stop it.** "No" in the conflict step left no visible result – to retest (probably the same cause: no keyboard focus on a list after the first question box, so the second F5 went nowhere).
 - **Cause:** keys are handled only when the focused window is a pane list; after `MessageBox` the focus returns to the main window, so Esc was ignored.

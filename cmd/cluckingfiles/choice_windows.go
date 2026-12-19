@@ -53,12 +53,25 @@ func askChoice(owner HWND, title, text string, buttons []string) int {
 		pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
 		choiceClassDone = true
 	}
+	m := scale(14)
+	bws := make([]int, len(buttons))
+	total := 0
+	for i, b := range buttons {
+		bws[i] = scale(28) + len([]rune(b))*scale(8)
+		if bws[i] < scale(90) {
+			bws[i] = scale(90)
+		}
+		total += bws[i] + scale(8)
+	}
+	cw := scale(500)
+	if total-scale(8)+2*m > cw { // the buttons decide the width when they need more room
+		cw = total - scale(8) + 2*m
+	}
+	perLine := 62 * cw / scale(500)
 	lines := 0
 	for _, l := range strings.Split(text, "\n") {
-		lines += 1 + len([]rune(l))/62
+		lines += 1 + len([]rune(l))/perLine
 	}
-	m := scale(14)
-	cw := scale(500)
 	th := lines * scale(19)
 	bh := scale(30)
 	ch := m + th + m + bh + m
@@ -78,15 +91,6 @@ func askChoice(owner HWND, title, text string, buttons []string) int {
 	setText(lbl, strings.ReplaceAll(text, "\n", "\r\n"))
 	move(lbl, m, m, cw-2*m, th)
 	// buttons right-aligned, first (default) leftmost
-	bws := make([]int, len(buttons))
-	total := 0
-	for i, b := range buttons {
-		bws[i] = scale(24) + len([]rune(b))*scale(7)
-		if bws[i] < scale(90) {
-			bws[i] = scale(90)
-		}
-		total += bws[i] + scale(8)
-	}
 	bx := cw - m - total + scale(8)
 	var first HWND
 	for i, b := range buttons {

@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.8 – copy**
+**CluckingFiles 0.1.0-alpha.9 – copy**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### Fixed in alpha.9
+- The question box grows wide enough for its buttons (the Danish "Spring eksisterende over" stuck out of the box).
 
 ### Changed in alpha.8 (found by the owner testing alpha.7)
 - The copy question now has **buttons that say what they do**. Before, a name conflict used Yes/No/Cancel where "No" meant "keep both" – pressing "No" made a `(2)` copy, which nobody would expect. Now it is one question with *Copy / Cancel*, or when names already exist *Skip existing / Keep both – copy as (2) / Cancel*. Enter = the first button, Esc = Cancel.

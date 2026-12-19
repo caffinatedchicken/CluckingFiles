@@ -102,7 +102,13 @@ func handleKey(h HWND, vk uintptr) bool {
 	case vk == vkF2, vk == vkF6 && keyDown(vkShift):
 		renameItem(panes[i])
 		return true
-	case vk == vkF6, vk == vkF5, vk == vkF8, vk == vkDelete:
+	case (vk == vkF8 || vk == vkDelete) && keyDown(vkShift):
+		setText(statusLbl, tr("del.permlater"))
+		return true
+	case vk == vkF8, vk == vkDelete:
+		deleteItems(panes[i])
+		return true
+	case vk == vkF6, vk == vkF5:
 		setText(statusLbl, tr("notyet"))
 		return true
 	case vk == vkApps, vk == vkF10 && keyDown(vkShift):
@@ -594,7 +600,7 @@ func contextMenu(i int) {
 	add(2, "menu.copy", false)
 	add(3, "menu.cut", false)
 	add(4, "menu.paste", false)
-	add(5, "menu.delete", false)
+	add(5, "menu.delete", hasItem)
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(6, "menu.rename", hasItem)
 	add(7, "menu.newfolder", p.path != "")
@@ -605,9 +611,106 @@ func contextMenu(i int) {
 	switch cmd {
 	case 1:
 		open(p)
+	case 5:
+		deleteItems(p)
 	case 6:
 		renameItem(p)
 	case 7:
 		newFolder(p)
+	}
+}
+
+// ---- M1b-2: delete to the Recycle Bin ----
+
+// selectedNames returns the selected entries (or the focused one), never
+// ".." or a drive.
+func selectedNames(p *pane) []string {
+	var out []string
+	i := -1
+	for {
+		i = int(int32(send(p.list, lvmGetNextItem, uintptr(i), lvniSelected)))
+		if i < 0 {
+			break
+		}
+		if i < len(p.entries) && p.entries[i].Kind != listing.Up && p.entries[i].Kind != listing.Drive {
+			out = append(out, p.entries[i].Name)
+		}
+	}
+	if len(out) == 0 {
+		if f := focused(p.list); f >= 0 && f < len(p.entries) && p.entries[f].Kind != listing.Up && p.entries[f].Kind != listing.Drive {
+			out = append(out, p.entries[f].Name)
+		}
+	}
+	return out
+}
+
+func deleteItems(p *pane) {
+	if p.path == "" {
+		return
+	}
+	names := selectedNames(p)
+	if len(names) == 0 {
+		return
+	}
+	plan := ops.PlanDelete(p.path, names)
+	if len(plan.TooLong) > 0 {
+		msgBox(mainWnd, fmt.Sprintf(tr("del.toolong"), listing.Visible(plan.TooLong[0])), tr("del.title"), mbOK|mbIconWarning)
+		return
+	}
+	if !ops.HasRecycleBin(p.path) {
+		msgBox(mainWnd, tr("del.nobin"), tr("del.title"), mbOK|mbIconWarning)
+		return
+	}
+	var what string
+	if len(names) == 1 {
+		what = "“" + listing.Visible(names[0]) + "”"
+	} else {
+		what = fmt.Sprintf(tr("del.nitems"), len(names))
+	}
+	q := fmt.Sprintf(tr("del.q"), what)
+	if plan.Dirs > 0 || len(names) > 1 {
+		atLeast := ""
+		if plan.Partial {
+			atLeast = tr("del.atleast")
+		}
+		q += "\n\n" + atLeast + fmt.Sprintf(tr("del.totals"), plan.Files, plan.Dirs, listing.FormatSize(plan.Bytes))
+	}
+	if plan.Links > 0 {
+		q += "\n" + fmt.Sprintf(tr("del.links"), plan.Links)
+	}
+	if len(names) > 1 {
+		q += "\n"
+		for k, n := range names {
+			if k == 8 {
+				q += "\n…"
+				break
+			}
+			q += "\n  " + listing.Visible(n)
+		}
+	}
+	if msgBox(mainWnd, q, tr("del.title"), mbYesNo|mbIconQuestion) != idYes {
+		return
+	}
+	idx := focused(p.list)
+	err := ops.Recycle(mainWnd, plan)
+	switch {
+	case err == nil:
+		setText(statusLbl, fmt.Sprintf(tr("del.done"), what))
+	case errors.Is(err, ops.ErrAborted):
+		setText(statusLbl, tr("del.aborted"))
+	case errors.Is(err, ops.ErrNoRecycleBin):
+		msgBox(mainWnd, tr("del.nobin"), tr("del.title"), mbOK|mbIconWarning)
+	default:
+		msgBox(mainWnd, tr("del.failed")+"\n\n"+fmt.Sprintf(tr("detail"), err), tr("del.title"), mbOK|mbIconError)
+	}
+	navigate(p, p.path, "")
+	if idx >= len(p.entries) {
+		idx = len(p.entries) - 1
+	}
+	if idx >= 0 {
+		selectOnly(p.list, idx)
+	}
+	if q := otherShowing(p); q != nil {
+		refresh(q)
 	}
 }

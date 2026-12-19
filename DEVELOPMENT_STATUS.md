@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.4 – M1b-2: delete to the Recycle Bin (2026-12-19)
+- `ops.PlanDelete` (counts files, folders, bytes, links; never enters links – junction = `ModeIrregular`, symlink = `ModeSymlink`; stops counting after 200 000 entries or 3 s and says "at least"; changes nothing), `ops.HasRecycleBin` (`SHQueryRecycleBinW` on the drive root), `ops.Recycle` via `SHFileOperationW` `FO_DELETE` with `FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING` – our own confirmation replaces Windows', but Windows still warns if anything would be destroyed instead of recycled; afterwards every path is checked to be gone. Paths > 259 characters refused (shell limit).
+- GUI: F8 / Delete / context menu with one confirmation (name or count, totals, links line, up to 8 names); Shift+F8 / Shift+Delete only say permanent delete comes later.
+- **Tested:** plan test on Linux; on the Windows CI runner: recycle a file, and **recycle a junction – target file must survive** (see CI log). GUI: checklist docs/M1B2_TEST.md for the owner.
+
 ## 0.1.0-alpha.3 – M1b-1: new folder and rename (2026-12-19)
 - `internal/ops` (first package that changes files): `CheckName` (empty, `.`/`..`, forbidden characters and control characters, reserved names also with extension and `COM¹²³`, trailing space/dot, >255 UTF-16 units, direction/zero-width characters), `NewFolder` (never touches an existing item), `Rename` via `MoveFileExW` **without** replace (Windows refuses atomically; `os.Rename` is not used because it replaces on Windows), case-only rename allowed, links renamed themselves, `\\?\` prefix for long paths.
 - GUI: F7, F2 / Shift+F6, modal name box (Enter/Esc/Tab), right-click and menu-key context menu (copy/cut/paste/delete/properties greyed), other pane refreshes when it shows the same folder, size column wider (`<LINK→MAPPE>`).

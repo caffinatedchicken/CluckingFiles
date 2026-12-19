@@ -4,7 +4,7 @@
 - **Owner test of alpha.6 (23:12):** F5 copy of a file worked. **Esc during a 1.9 GB copy did not stop it.** "No" in the conflict step left no visible result – to retest (probably the same cause: no keyboard focus on a list after the first question box, so the second F5 went nowhere).
 - **Cause:** keys are handled only when the focused window is a pane list; after `MessageBox` the focus returns to the main window, so Esc was ignored.
 - **Fix:** Esc cancels a running copy regardless of focus; `focusActive()` puts the focus back on the active list after new folder, rename, delete, copy and when a copy finishes.
-- Not yet re-tested on Windows.
+- **Verified on Windows (owner, 23:17):** Esc during a 1.9 GB copy → "Cancelled. 0 file(s) were copied completely; no half files were left", and no trace in the destination (no half file, no `.cluckpart`). Still to retest: "No" = keep both → `name (2)`.
 
 ## 0.1.0-alpha.6 – M1b-3: copy (2026-12-19)
 - `ops.PlanCopy` (totals, top-level conflicts, refuses copying a folder into itself – case-insensitive), `ops.Copy` (context cancel, atomic progress, never overwrites: conflict = skip or keep both as `name (2).ext`; each file written to `name.cluckpart` with `O_EXCL`, size checked, mod time kept, renamed into place without replace; unfinished part removed on cancel or error; a leftover `.cluckpart` from someone else is never overwritten; links skipped and reported; errors per item, the rest continues).

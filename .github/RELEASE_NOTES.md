@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.6 – copy**
+**CluckingFiles 0.1.0-alpha.7 – copy**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### Fixed in alpha.7 (found by the owner testing alpha.6)
+- **Esc did not stop a copy.** After a question box the keyboard focus sat on the main window instead of a list, so Esc (and F-keys) went nowhere. Esc now cancels a running copy wherever the focus is, and the focus goes back to the active list after every question box.
 
 ### New in alpha.6 – copy (F5)
 - **F5** (or right-click → *Copy to other pane*) copies the selected items to the folder in the other pane. One question first: what, where to, how many files and folders, how much.

@@ -81,6 +81,13 @@ func main() {
 
 // handleKey takes the pane keys before the list view sees them.
 func handleKey(h HWND, vk uintptr) bool {
+	// While copying, Esc must work wherever the keyboard focus is – after a
+	// question box the focus can sit on the main window, not on a list.
+	if job.running && vk == vkEsc {
+		job.cancel()
+		setText(statusLbl, tr("copy.cancelling"))
+		return true
+	}
 	i := paneOf(h)
 	if i < 0 {
 		return false
@@ -543,6 +550,7 @@ func afterChange(p *pane, sel string) {
 }
 
 func newFolder(p *pane) {
+	defer focusActive()
 	if p.path == "" {
 		setText(statusLbl, tr("ops.nodrive"))
 		return
@@ -564,6 +572,7 @@ func newFolder(p *pane) {
 }
 
 func renameItem(p *pane) {
+	defer focusActive()
 	i := focused(p.list)
 	if p.path == "" || i < 0 || i >= len(p.entries) {
 		return
@@ -678,6 +687,7 @@ func selectedNames(p *pane) []string {
 }
 
 func deleteItems(p *pane) {
+	defer focusActive()
 	if p.path == "" {
 		return
 	}
@@ -766,6 +776,7 @@ type copyDone struct {
 }
 
 func copyItems(p *pane) {
+	defer focusActive()
 	if p.path == "" || job.running {
 		return
 	}
@@ -861,6 +872,7 @@ func copyTick() {
 }
 
 func finishCopy(d copyDone) {
+	defer focusActive()
 	r := d.r
 	msg := fmt.Sprintf(tr("copy.done"), r.Copied)
 	if errors.Is(d.err, ops.ErrCancelled) {
@@ -888,5 +900,14 @@ func finishCopy(d copyDone) {
 			list += "\n" + listing.Visible(e)
 		}
 		msgBox(mainWnd, msg+"\n\n"+fmt.Sprintf(tr("copy.errors"), len(r.Errors))+list, tr("copy.title"), mbOK|mbIconWarning)
+	}
+}
+
+// focusActive puts the keyboard back on the active pane's list. Called after
+// question boxes, which otherwise leave the focus on the main window so that
+// F-keys and Esc seem to do nothing.
+func focusActive() {
+	if active >= 0 && active < len(panes) {
+		pSetFocus.Call(panes[active].list)
 	}
 }

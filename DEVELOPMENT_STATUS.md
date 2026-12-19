@@ -1,5 +1,11 @@
 # Development status
 
+## 0.1.0-alpha.6 – M1b-3: copy (2026-12-19)
+- `ops.PlanCopy` (totals, top-level conflicts, refuses copying a folder into itself – case-insensitive), `ops.Copy` (context cancel, atomic progress, never overwrites: conflict = skip or keep both as `name (2).ext`; each file written to `name.cluckpart` with `O_EXCL`, size checked, mod time kept, renamed into place without replace; unfinished part removed on cancel or error; a leftover `.cluckpart` from someone else is never overwritten; links skipped and reported; errors per item, the rest continues).
+- GUI: F5 / context menu, confirmation, Yes/No/Cancel conflict choice, background copy with 200 ms status updates, Esc cancels, other operations blocked while copying, closing the window cancels and cleans up before closing.
+- **Tested:** 6 new copy tests (basic + content + mod time, conflicts skip/keep-both (2)/(3), into itself, cancel before and during a 64 MB file leaves no half file, links skipped, leftover part untouched) on Linux with `-race`; Windows CI run below. GUI: checklist docs/M1B3_TEST.md.
+- Not yet: attributes (read-only/hidden) not copied, overwrite, links, move.
+
 ## 0.1.0-alpha.5 – fix: other pane inside a deleted/renamed folder (2026-12-19)
 - **Verified on Windows (owner, alpha.4, 21:06–21:14):** file deleted with F8 appears in the Recycle Bin with original location `C:\Cftest` and is restored by Explorer (checklist 1–2); **junction test (6): `slet-mig` → `C:\Cftest\test` deleted to the Recycle Bin, `test` and `cftest2.txt` still there afterwards.**
 - **Found:** the other pane was inside `C:\Cftest\slet-mig` when it was deleted and kept showing it (empty list) instead of moving up.

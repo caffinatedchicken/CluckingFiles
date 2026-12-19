@@ -44,6 +44,8 @@ var (
 	pAppendMenuW        = user32.NewProc("AppendMenuW")
 	pTrackPopupMenu     = user32.NewProc("TrackPopupMenu")
 	pGetCursorPos       = user32.NewProc("GetCursorPos")
+	pSetTimer           = user32.NewProc("SetTimer")
+	pKillTimer          = user32.NewProc("KillTimer")
 )
 
 type HWND = uintptr
@@ -111,19 +113,23 @@ const (
 	tpmReturnCmd   = 0x0100
 	tpmRightButton = 0x0002
 
-	vkShift  = 0x10
-	vkDelete = 0x2E
-	vkApps   = 0x5D
-	vkF2     = 0x71
-	vkF6     = 0x75
-	vkF7     = 0x76
-	vkF8     = 0x77
-	vkF10    = 0x79
-	vkBack   = 0x08
-	vkTab    = 0x09
-	vkF5     = 0x74
-	vkR      = 0x52
-	vkCtrl   = 0x11
+	vkShift       = 0x10
+	vkEsc         = 0x1B
+	wmTimer       = 0x0113
+	mbYesNoCancel = 0x03
+	idNo          = 7
+	vkDelete      = 0x2E
+	vkApps        = 0x5D
+	vkF2          = 0x71
+	vkF6          = 0x75
+	vkF7          = 0x76
+	vkF8          = 0x77
+	vkF10         = 0x79
+	vkBack        = 0x08
+	vkTab         = 0x09
+	vkF5          = 0x74
+	vkR           = 0x52
+	vkCtrl        = 0x11
 )
 
 // Notification codes (negative values as the uint32 Windows sends).

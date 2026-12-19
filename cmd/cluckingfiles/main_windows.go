@@ -5,6 +5,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -84,6 +85,17 @@ func handleKey(h HWND, vk uintptr) bool {
 	if i < 0 {
 		return false
 	}
+	if job.running {
+		switch vk {
+		case vkEsc:
+			job.cancel()
+			setText(statusLbl, tr("copy.cancelling"))
+			return true
+		case vkF2, vkF5, vkF6, vkF7, vkF8, vkDelete, vkApps:
+			setText(statusLbl, tr("copy.busy"))
+			return true
+		}
+	}
 	switch {
 	case vk == vkTab:
 		other := 1 - i
@@ -108,7 +120,10 @@ func handleKey(h HWND, vk uintptr) bool {
 	case vk == vkF8, vk == vkDelete:
 		deleteItems(panes[i])
 		return true
-	case vk == vkF6, vk == vkF5:
+	case vk == vkF5:
+		copyItems(panes[i])
+		return true
+	case vk == vkF6:
 		setText(statusLbl, tr("notyet"))
 		return true
 	case vk == vkApps, vk == vkF10 && keyDown(vkShift):
@@ -153,6 +168,18 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		return 0
 	case wmNotify:
 		return onNotify((*NMHDR)(unsafe.Pointer(lp)), lp)
+	case wmTimer:
+		if wp == copyTimer {
+			copyTick()
+		}
+		return 0
+	case wmClose:
+		if job.running { // never kill a copy mid-file: cancel, clean up, then close
+			job.closeAfter = true
+			job.cancel()
+			setText(statusLbl, tr("copy.cancelling"))
+			return 0
+		}
 	case wmDestroy:
 		pPostQuitMessage.Call(0)
 		return 0
@@ -601,7 +628,7 @@ func contextMenu(i int) {
 	}
 	add(1, "menu.open", hasItem)
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
-	add(2, "menu.copy", false)
+	add(2, "menu.copy", hasItem)
 	add(3, "menu.cut", false)
 	add(4, "menu.paste", false)
 	add(5, "menu.delete", hasItem)
@@ -615,6 +642,8 @@ func contextMenu(i int) {
 	switch cmd {
 	case 1:
 		open(p)
+	case 2:
+		copyItems(p)
 	case 5:
 		deleteItems(p)
 	case 6:
@@ -715,4 +744,149 @@ func deleteItems(p *pane) {
 		selectOnly(p.list, idx)
 	}
 	refreshOthers(p)
+}
+
+// ---- M1b-3: copy ----
+
+const copyTimer = 7
+
+var job struct {
+	running    bool
+	closeAfter bool
+	cancel     context.CancelFunc
+	prog       *ops.Progress
+	plan       ops.CopyPlan
+	done       chan copyDone
+	src, dst   *pane
+}
+
+type copyDone struct {
+	r   ops.CopyResult
+	err error
+}
+
+func copyItems(p *pane) {
+	if p.path == "" || job.running {
+		return
+	}
+	var dst *pane
+	for _, q := range panes {
+		if q != p {
+			dst = q
+		}
+	}
+	if dst == nil || dst.path == "" {
+		setText(statusLbl, tr("copy.nodst"))
+		return
+	}
+	names := selectedNames(p)
+	if len(names) == 0 {
+		return
+	}
+	plan, err := ops.PlanCopy(p.path, dst.path, names)
+	if err != nil {
+		if errors.Is(err, ops.ErrIntoItself) {
+			msgBox(mainWnd, tr("copy.itself"), tr("copy.title"), mbOK|mbIconWarning)
+		} else {
+			msgBox(mainWnd, errText("copy.failed", dst.path, err), tr("copy.title"), mbOK|mbIconWarning)
+		}
+		return
+	}
+	what := "“" + listing.Visible(names[0]) + "”"
+	if len(names) > 1 {
+		what = fmt.Sprintf(tr("del.nitems"), len(names))
+	}
+	q := fmt.Sprintf(tr("copy.q"), what, listing.Visible(dst.path))
+	atLeast := ""
+	if plan.Partial {
+		atLeast = tr("del.atleast")
+	}
+	q += "\n\n" + atLeast + fmt.Sprintf(tr("del.totals"), plan.Files, plan.Dirs, listing.FormatSize(plan.Bytes))
+	if plan.Links > 0 {
+		q += "\n" + fmt.Sprintf(tr("copy.links"), plan.Links)
+	}
+	if msgBox(mainWnd, q, tr("copy.title"), mbYesNo|mbIconQuestion) != idYes {
+		return
+	}
+	mode := ops.ConflictSkip
+	if len(plan.Conflicts) > 0 {
+		list := ""
+		for k, n := range plan.Conflicts {
+			if k == 6 {
+				list += "\n  …"
+				break
+			}
+			list += "\n  " + listing.Visible(n)
+		}
+		switch msgBox(mainWnd, fmt.Sprintf(tr("copy.conflict"), len(plan.Conflicts), list), tr("copy.title"), mbYesNoCancel|mbIconQuestion) {
+		case idYes:
+			mode = ops.ConflictSkip
+		case idNo:
+			mode = ops.ConflictKeepBoth
+		default:
+			return
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	job.running, job.closeAfter, job.cancel, job.plan, job.src, job.dst = true, false, cancel, plan, p, dst
+	job.prog = &ops.Progress{}
+	job.done = make(chan copyDone, 1)
+	go func(prog *ops.Progress, done chan copyDone) {
+		r, err := ops.Copy(ctx, plan, mode, prog)
+		done <- copyDone{r, err}
+	}(job.prog, job.done)
+	pSetTimer.Call(mainWnd, copyTimer, 200, 0)
+	copyTick()
+}
+
+func copyTick() {
+	select {
+	case d := <-job.done:
+		pKillTimer.Call(mainWnd, copyTimer)
+		job.running = false
+		job.cancel()
+		finishCopy(d)
+		if job.closeAfter {
+			pDestroyWindow.Call(mainWnd)
+		}
+		return
+	default:
+	}
+	pct := 100
+	if job.plan.Bytes > 0 {
+		pct = int(job.prog.Bytes.Load() * 100 / job.plan.Bytes)
+	}
+	cur, _ := job.prog.Current.Load().(string)
+	setText(statusLbl, fmt.Sprintf(tr("copy.progress"), pct, job.prog.Files.Load(), job.plan.Files, listing.Visible(cur)))
+}
+
+func finishCopy(d copyDone) {
+	r := d.r
+	msg := fmt.Sprintf(tr("copy.done"), r.Copied)
+	if errors.Is(d.err, ops.ErrCancelled) {
+		msg = fmt.Sprintf(tr("copy.cancelled"), r.Copied)
+	}
+	if len(r.Skipped) > 0 {
+		msg += " · " + fmt.Sprintf(tr("copy.skipped"), len(r.Skipped))
+	}
+	if len(r.Renamed) > 0 {
+		msg += " · " + fmt.Sprintf(tr("copy.renamed"), len(r.Renamed))
+	}
+	if len(r.LinksSkipped) > 0 {
+		msg += " · " + fmt.Sprintf(tr("copy.linksskipped"), len(r.LinksSkipped))
+	}
+	navigate(job.dst, job.dst.path, "")
+	refreshOthers(job.dst)
+	setText(statusLbl, msg)
+	if len(r.Errors) > 0 {
+		list := ""
+		for k, e := range r.Errors {
+			if k == 8 {
+				list += "\n…"
+				break
+			}
+			list += "\n" + listing.Visible(e)
+		}
+		msgBox(mainWnd, msg+"\n\n"+fmt.Sprintf(tr("copy.errors"), len(r.Errors))+list, tr("copy.title"), mbOK|mbIconWarning)
+	}
 }

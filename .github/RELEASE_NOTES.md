@@ -1,9 +1,19 @@
-**CluckingFiles 0.1.0-alpha.5 – delete to the Recycle Bin**
+**CluckingFiles 0.1.0-alpha.6 – copy**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.6 – copy (F5)
+- **F5** (or right-click → *Copy to other pane*) copies the selected items to the folder in the other pane. One question first: what, where to, how many files and folders, how much.
+- **Nothing is ever overwritten.** If something with the same name is already there you choose: *Yes* = skip it, *No* = keep both (the copy becomes `name (2).ext`), *Cancel* = copy nothing.
+- Every file is written as `name.cluckpart` and only gets its real name when it is complete and its size is checked – a half file never looks finished.
+- **Esc cancels** while copying. Files that were finished stay; the one in progress is removed. Closing the window during a copy cancels it the same way first.
+- Progress in the status line: percent, files, current file name.
+- Modification times are kept. Links inside folders are **skipped and counted**, never followed (copying links comes later).
+- A folder cannot be copied into itself.
+- Windows attributes (read-only, hidden) are not copied yet.
 
 ### Fixed in alpha.5
 - When a folder is deleted or renamed, the other pane no longer stays inside it showing an empty list: it moves up to the nearest folder that still exists and says so in the status line (found by the owner while testing alpha.4).
@@ -20,4 +30,4 @@ Try it on a test folder first.
 F7 new folder, F2 / Shift+F6 rename (never replaces anything), refused names explained, right-click menu.
 
 ### Not yet
-Copy and move (next), permanent delete (last).
+Move (next), permanent delete (last), overwrite on conflict, copying links.

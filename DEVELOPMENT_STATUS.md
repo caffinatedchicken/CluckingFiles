@@ -1,5 +1,10 @@
 # Development status
 
+## Remote / FXP – plan written (2026-12-19)
+- Owner's brief "Advanced File Transfer & FXP" turned into docs/TRANSFER_PLAN.md: provider interface, GUI-free transfer engine (M3a), server manager, per-profile proxy routes with Proxy Lock, FXP and secure FXP with disclosure, relayed cross-protocol transfers, test plan, milestones M3a–M5f.
+- Libraries researched (docs/RESEARCH.md): jlaffaye/ftp (ISC), studio-b12/gowebdav (BSD-3), pkg/sftp (BSD-2), x/net/proxy (BSD-3); FXP has no Go library and needs own control commands.
+- **Implemented:** nothing. **Tested:** nothing. Order unchanged: M1b local operations come first.
+
 ## M1b – plan written (2026-12-18)
 - docs/M1B_PLAN.md: plan → confirm → execute → report; conflict classes incl. cloud placeholders (found on Windows: `C:\comics`, reparse tag 0x9000701A – correctly shown as a normal folder by alpha.2); `.cluckpart` temp files; journal; 18 failure cases with tests; work order new folder/rename → Recycle Bin → copy → move → permanent delete. **No code yet.**
 - Pending small fix: size column too narrow for "<LINK→MAPPE>".

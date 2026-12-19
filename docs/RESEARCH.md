@@ -30,7 +30,15 @@ Licence of each must be re-checked before anything more than "reading for ideas"
 | Go standard library `archive/zip` | ZIP read/write (M4) | BSD-3 | first choice |
 | github.com/bodgit/sevenzip | 7z read (M4) | BSD-3-Clause | pure Go, read-only; handles encrypted and split archives, validates CRC |
 | github.com/pkg/sftp + golang.org/x/crypto/ssh | SFTP (M5) | BSD-2-Clause / BSD-3 | widely used |
-| FTP/FTPS client | M5 | to be evaluated | candidates checked when M5 starts |
+| github.com/jlaffaye/ftp | FTP, FTPS explicit (`DialWithExplicitTLS`) and implicit (`DialWithTLS`) (M5b) | ISC | most used Go FTP client, CI with CodeQL; FXP needs raw control commands – to be checked whether its API exposes them or a thin own control layer is needed |
+| github.com/studio-b12/gowebdav | WebDAV client (M5c) | BSD-3-Clause | pure Go, actively released (v0.13 in 2026), basic and digest auth; custom `http.Transport` needed for `netpolicy` dialing |
+| golang.org/x/net/proxy | SOCKS5 dialer (M5a) | BSD-3 | sends host names to the proxy (remote DNS) |
+| golang.org/x/net/webdav, pkg/sftp server, a small FTP test server (candidate fclairamb/ftpserverlib, MIT – to be checked) | in-process test servers | BSD / MIT | tests only, not shipped |
+| Credential Manager / DPAPI | secrets (M5a) | – | Windows APIs via `syscall`, no library |
+
+pkg/sftp: latest stable v1.13.10 (Oct 2025), a v2 alpha exists – stay on v1 until v2 is stable.
+
+**FXP:** no maintained Go library does FXP. It is plain FTP control commands (`PASV` on one server, `PORT` on the other, `RETR`/`STOR`). Secure FXP uses the non-standard `SSCN` or `CPSV` extensions, supported by only some servers; both can be open to man-in-the-middle attacks because the servers usually do not verify each other's certificates. Many servers disable FXP by default because it enables FTP bounce attacks.
 
 All are permissive licences, compatible with GPLv3.
 

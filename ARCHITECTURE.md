@@ -65,6 +65,12 @@ Milestones 1–4 contain **no network code** at all. From milestone 5, remote pr
 - **Right-click menu** is CluckingFiles' own (copy, cut, paste, delete, rename, properties). The Windows shell menu (`IContextMenu`) loads other programs' shell extensions into our process, which costs stability and memory; it may come later as an opt-in submenu, never as the default.
 - **Enter on a program** runs it via `ShellExecuteExW` after a question *Run this program?* with *Don't ask again* (a setting that can be turned back on). Windows' own protection (SmartScreen, Mark-of-the-Web) still applies, because the file is started the normal Windows way.
 
+## AD-9 Providers and one transfer engine
+Every pane shows a *provider* (local, SFTP, FTP/FTPS, WebDAV). All copying – local or remote – goes through `internal/transfer`, which knows nothing about the GUI so CluckLoader can reuse it. Details: docs/TRANSFER_PLAN.md.
+
+## AD-10 Network policy in one place
+All remote sockets are opened by `internal/netpolicy` (direct, SOCKS5 with remote DNS, HTTP CONNECT; Proxy Lock fail-closed). A test fails the build if a remote package dials around it. Transfers are labelled **Direct** (server-to-server) or **Relayed via this PC**; switching method, or any downgrade from encrypted to plain, requires the user's choice. Native FXP is disclosed as data outside the local proxy.
+
 ## AD-7 Resource use
 
 - No background indexing. Folder watching (`ReadDirectoryChangesW`) only for the folders shown.

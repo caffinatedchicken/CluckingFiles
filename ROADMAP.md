@@ -23,7 +23,8 @@ Vision, architecture, security rules, research, milestones.
 - File properties, configurable key bindings.
 
 ## M3 – Power tools
-- Transfer queue with pause/resume (restartable copies).
+- **M3a – transfer engine** (`internal/transfer`, GUI-free, reusable by CluckLoader), local provider only: persistent queue, pause/resume also after restart, parallel workers, retry with backoff (retries reported, never hidden), bandwidth limit, speed/ETA, `.cluckpart` temp names, verification, history. See docs/TRANSFER_PLAN.md.
+- **M3b** – queue window, drag and drop between panes, right-click transfer actions.
 - Batch rename with live preview and undo.
 - Folder compare (size, date, optional hash).
 - Quick view: text, images.
@@ -32,13 +33,14 @@ Vision, architecture, security rules, research, milestones.
 - ZIP read/write (Go standard library), 7z read (BSD-3 library, see research). Archives browsed like folders.
 - Zip-slip protection; size and ratio limits against archive bombs.
 
-## M5 – Remote (off by default)
-- SFTP first (BSD-licensed Go libraries), then FTPS and WebDAV. Plain FTP only with a visible warning.
-- Server bookmarks; credentials via Windows Credential Manager.
-- Optional proxy (SOCKS5 with remote DNS; CLUCKIFY preset), no silent direct fallback.
+## M5 – Remote (off by default) – full plan in docs/TRANSFER_PLAN.md
+- **M5a** – network module, `netpolicy` (direct / SOCKS5 with remote DNS / HTTP CONNECT, **Proxy Lock fail-closed**, per-profile route, e.g. A via one CLUCKIFY port and B via another), secrets via Credential Manager/DPAPI, server manager (folders, Quick Connect, host-key and certificate checks, export without passwords), **SFTP**.
+- **M5b** – FTP and FTPS (explicit + implicit), passive only under a proxy, server-given data addresses not trusted, plain FTP only with a visible warning.
+- **M5c** – WebDAV over HTTPS.
+- **M5d** – relayed remote-to-remote and cross-protocol transfers (streamed through this PC, each leg's encryption and proxy shown).
+- **M5e** – native FXP (FTP↔FTP), capability detection (`FEAT`, probe), secure FXP (`SSCN`/`CPSV` + `PROT P`), disclosure that FXP data flows between the servers outside the local proxy; no silent downgrade – relay or plaintext only after asking.
+- **M5f** – server-side transfers via your own server (idea, owner 2026-12-18): CluckingFiles sends the *command* (lftp `mirror --use-pget-n`, aria2c, rclone) to a server you have SSH access to; first use case audiobook on FTP → Audiobookshelf library on the owner's Kimsufi server. Passwords never on a command line. Cloud providers via an **optional, user-installed `rclone.exe`** (MIT).
 - BAWK manifest describing exactly which network access is used.
-- **Any-to-any transfers (idea, owner 2026-12-18):** every pane can be a provider (local, FTP/SFTP, cloud); F5 between two panes copies between them. True FXP (server to server, no data through the PC) only FTP↔FTP; same-provider server-side copy where the provider offers it; everything else streams through the PC (download and upload at once) – shown in the plan. Cloud providers via an **optional, user-installed `rclone.exe`** (MIT) so the base exe stays small; FTP/SFTP built in. Proton Drive via rclone is beta and has no official API – to be checked against Proton's official Drive CLI when M5 starts.
-- **Server-side transfers via your own server (idea, owner 2026-12-18):** when one side is a server you have SSH access to, CluckingFiles sends the *command* (lftp `mirror --use-pget-n`, aria2c, rclone) to that server, which pulls from the other side segmented; the PC only orchestrates and shows progress. First use case: audiobook on an FTP server → Audiobookshelf library folder on the owner's Kimsufi server (Audiobookshelf picks it up by watching its library folder). Passwords never on a command line (prompt/netrc/agent).
 
 ## M6 – Later
 Directory synchronisation, duplicate finder, skins, CLUCKLINK compatibility.

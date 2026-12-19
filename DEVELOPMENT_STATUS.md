@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.5 – fix: other pane inside a deleted/renamed folder (2026-12-19)
+- **Verified on Windows (owner, alpha.4, 21:06–21:14):** file deleted with F8 appears in the Recycle Bin with original location `C:\Cftest` and is restored by Explorer (checklist 1–2); **junction test (6): `slet-mig` → `C:\Cftest\test` deleted to the Recycle Bin, `test` and `cftest2.txt` still there afterwards.**
+- **Found:** the other pane was inside `C:\Cftest\slet-mig` when it was deleted and kept showing it (empty list) instead of moving up.
+- **Fix:** `refreshOthers` refreshes every other pane whose folder is the changed folder *or inside it*; `refresh` already walks up to the nearest existing folder and says so. Used after new folder, rename and delete.
+
 ## 0.1.0-alpha.4 – M1b-2: delete to the Recycle Bin (2026-12-19)
 - `ops.PlanDelete` (counts files, folders, bytes, links; never enters links – junction = `ModeIrregular`, symlink = `ModeSymlink`; stops counting after 200 000 entries or 3 s and says "at least"; changes nothing), `ops.HasRecycleBin` (`SHQueryRecycleBinW` on the drive root), `ops.Recycle` via `SHFileOperationW` `FO_DELETE` with `FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING` – our own confirmation replaces Windows', but Windows still warns if anything would be destroyed instead of recycled; afterwards every path is checked to be gone. Paths > 259 characters refused (shell limit).
 - GUI: F8 / Delete / context menu with one confirmation (name or count, totals, links line, up to 8 names); Shift+F8 / Shift+Delete only say permanent delete comes later.

@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.4 – delete to the Recycle Bin**
+**CluckingFiles 0.1.0-alpha.5 – delete to the Recycle Bin**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### Fixed in alpha.5
+- When a folder is deleted or renamed, the other pane no longer stays inside it showing an empty list: it moves up to the nearest folder that still exists and says so in the status line (found by the owner while testing alpha.4).
 
 ### New in alpha.4
 - **F8 / Delete** (and right-click → *Delete to Recycle Bin*) move the selected items to the Recycle Bin – the same way Explorer does, so they can be restored from there.

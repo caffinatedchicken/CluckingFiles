@@ -495,20 +495,24 @@ func findItem(p *pane, f *NMLVFINDITEMW) int {
 
 // ---- M1b-1: new folder and rename ----
 
-func otherShowing(p *pane) *pane {
+// refreshOthers refreshes every other pane that shows p's folder or a folder
+// inside it – a deleted or renamed folder must not stay on screen as if it
+// still existed. refresh walks up to the nearest folder that exists and says so.
+func refreshOthers(p *pane) {
+	base := strings.ToLower(strings.TrimRight(p.path, `\`)) + `\`
 	for _, q := range panes {
-		if q != p && strings.EqualFold(q.path, p.path) {
-			return q
+		if q == p || q.path == "" {
+			continue
+		}
+		if strings.HasPrefix(strings.ToLower(strings.TrimRight(q.path, `\`))+`\`, base) {
+			refresh(q)
 		}
 	}
-	return nil
 }
 
 func afterChange(p *pane, sel string) {
 	navigate(p, p.path, sel)
-	if q := otherShowing(p); q != nil {
-		refresh(q)
-	}
+	refreshOthers(p)
 }
 
 func newFolder(p *pane) {
@@ -710,7 +714,5 @@ func deleteItems(p *pane) {
 	if idx >= 0 {
 		selectOnly(p.list, idx)
 	}
-	if q := otherShowing(p); q != nil {
-		refresh(q)
-	}
+	refreshOthers(p)
 }

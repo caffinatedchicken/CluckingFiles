@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.11 – clipboard (2026-12-20)
+- Ctrl+C / Ctrl+X put the selection on the Windows clipboard as `CF_HDROP` (+ `Preferred DropEffect` copy/move), so Explorer can paste it. Ctrl+V reads `CF_HDROP` + effect from any program and runs it through `runTransfer` (same plan, question box, engine, cancel) – never through the shell. A cut is cleared after it is used. Files from several folders are refused for now; cut + paste into the same folder does nothing and says so. Context menu Paste enabled when the clipboard has files.
+- `transfer` split into `transfer` (F5/F6) and `runTransfer(srcDir, names, dst, move)`; after a move every pane showing the source folder is refreshed.
+- **Tested:** `go vet` for Windows; no unit tests possible for the clipboard (needs a desktop session). Checklist docs/M1B5_TEST.md. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.10 – M1b-4: move (2026-12-20)
 - `ops.Move`: same drive = `MoveFileExW` without replace per top-level item (nothing copied); on `ERROR_NOT_SAME_DEVICE` (other drive, or a mount point inside a drive) → `moveAcross`: per file copy exactly as `Copy` (`.cluckpart`, `O_EXCL`, size check) then remove the source file; source folder removed only when empty; links stay at the source and are reported; cancel leaves the current file at the source. Conflicts as copy (skip / keep both), never overwrite.
 - GUI: F6 / context menu "Move to other pane", same question box and progress as copy, both panes refreshed afterwards; Shift+F6 stays rename.

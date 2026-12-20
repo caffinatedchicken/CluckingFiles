@@ -130,6 +130,15 @@ func handleKey(h HWND, vk uintptr) bool {
 	case vk == vkF5:
 		copyItems(panes[i])
 		return true
+	case vk == vkC && keyDown(vkCtrl):
+		clipPut(panes[i], false)
+		return true
+	case vk == vkX && keyDown(vkCtrl):
+		clipPut(panes[i], true)
+		return true
+	case vk == vkV && keyDown(vkCtrl):
+		clipPaste(panes[i])
+		return true
 	case vk == vkF6:
 		moveItems(panes[i])
 		return true
@@ -639,7 +648,7 @@ func contextMenu(i int) {
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(2, "menu.copy", hasItem)
 	add(3, "menu.move", hasItem)
-	add(4, "menu.paste", false)
+	add(4, "menu.paste", p.path != "" && clipHasFiles())
 	add(5, "menu.delete", hasItem)
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(6, "menu.rename", hasItem)
@@ -655,6 +664,8 @@ func contextMenu(i int) {
 		copyItems(p)
 	case 3:
 		moveItems(p)
+	case 4:
+		clipPaste(p)
 	case 5:
 		deleteItems(p)
 	case 6:
@@ -770,7 +781,7 @@ var job struct {
 	prog       *ops.Progress
 	plan       ops.CopyPlan
 	done       chan copyDone
-	src, dst   *pane
+	dst        *pane
 }
 
 type copyDone struct {
@@ -801,7 +812,14 @@ func transfer(p *pane, move bool) {
 	if len(names) == 0 {
 		return
 	}
-	plan, err := ops.PlanCopy(p.path, dst.path, names)
+	runTransfer(p.path, names, dst, move)
+}
+
+// runTransfer plans, asks and starts a copy or move of names in srcDir to
+// dst's folder. Used by F5/F6 and by Ctrl+V.
+func runTransfer(srcDir string, names []string, dst *pane, move bool) {
+	defer focusActive()
+	plan, err := ops.PlanCopy(srcDir, dst.path, names)
 	if err != nil {
 		if errors.Is(err, ops.ErrIntoItself) {
 			msgBox(mainWnd, tr("copy.itself"), tr(kind("copy.title", move)), mbOK|mbIconWarning)
@@ -848,7 +866,7 @@ func transfer(p *pane, move bool) {
 		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	job.running, job.move, job.closeAfter, job.cancel, job.plan, job.src, job.dst = true, move, false, cancel, plan, p, dst
+	job.running, job.move, job.closeAfter, job.cancel, job.plan, job.dst = true, move, false, cancel, plan, dst
 	job.prog = &ops.Progress{}
 	job.done = make(chan copyDone, 1)
 	go func(prog *ops.Progress, done chan copyDone) {
@@ -910,9 +928,12 @@ func finishCopy(d copyDone) {
 	}
 	navigate(job.dst, job.dst.path, "")
 	refreshOthers(job.dst)
-	if job.move && job.src != nil {
-		refresh(job.src)
-		refreshOthers(job.src)
+	if job.move {
+		for _, q := range panes { // every pane showing the source folder (or inside it)
+			if q != job.dst && q.path != "" && strings.HasPrefix(strings.ToLower(q.path)+`\`, strings.ToLower(strings.TrimRight(job.plan.SrcDir, `\`))+`\`) {
+				refresh(q)
+			}
+		}
 	}
 	setText(statusLbl, msg)
 	if len(r.Errors) > 0 {

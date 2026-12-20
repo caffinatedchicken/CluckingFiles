@@ -114,6 +114,9 @@ const (
 	tpmRightButton = 0x0002
 
 	vkShift       = 0x10
+	vkC           = 0x43
+	vkV           = 0x56
+	vkX           = 0x58
 	vkEsc         = 0x1B
 	wmTimer       = 0x0113
 	mbYesNoCancel = 0x03

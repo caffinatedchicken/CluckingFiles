@@ -1,9 +1,16 @@
-**CluckingFiles 0.1.0-alpha.10 – move**
+**CluckingFiles 0.1.0-alpha.11 – clipboard**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.11 – clipboard (Ctrl+C / Ctrl+X / Ctrl+V)
+- Files go on the **real Windows clipboard**, so it works both ways with Explorer: copy in CluckingFiles → paste in Explorer, and copy or cut in Explorer → paste in CluckingFiles.
+- **Ctrl+V in CluckingFiles always uses its own safe engine** – the same question box (*Copy/Move / Skip existing / Keep both / Cancel*), `.cluckpart`, no overwrite, Esc cancels.
+- Ctrl+X does nothing by itself – the move happens on Ctrl+V, and a cut is used once (cleared afterwards, like Explorer).
+- Right-click → *Paste* when there are files on the clipboard.
+- For now the clipboard files must come from one folder (Explorer search results from several folders are refused with a message).
 
 ### New in alpha.10 – move (F6)
 - **F6** (or right-click → *Move to other pane*) moves the selection to the other pane's folder. Same question box as copy: *Move / Cancel*, or with existing names *Skip existing / Keep both – copy as (2) / Cancel*. Nothing is ever overwritten.
@@ -46,4 +53,4 @@ Try it on a test folder first.
 F7 new folder, F2 / Shift+F6 rename (never replaces anything), refused names explained, right-click menu.
 
 ### Not yet
-Permanent delete (last), overwrite on conflict, copying links, clipboard (Ctrl+C/X/V).
+Permanent delete (last), overwrite on conflict, copying links.

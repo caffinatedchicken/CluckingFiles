@@ -8,7 +8,7 @@
 
 ## 0.1.0-alpha.9 – question box fits its buttons (2026-12-19)
 - **Verified on Windows (owner, alpha.8, 23:25):** copying onto an existing name → *Skip existing* copied nothing (no file, no `.cluckpart`, no `(2)`); *Cancel* copied nothing. Labelled buttons understood without explanation.
-- **Found:** the first button stuck out of the box (button widths larger than the fixed 500 px box). **Fix:** buttons are measured first and the box widens to fit; text wrap estimate follows the width. Not yet re-tested.
+- **Found:** the first button stuck out of the box (button widths larger than the fixed 500 px box). **Fix:** buttons are measured first and the box widens to fit; text wrap estimate follows the width. **Verified on Windows (owner, 2026-12-20 11:37):** the three Danish buttons fit inside the box.
 
 ## 0.1.0-alpha.8 – copy question with labelled buttons (2026-12-19)
 - **Owner test of alpha.7 (23:19–23:20):** copying a file that already existed gave `Stream (2).mp4` next to `Stream.mp4`; the owner did not experience it as a question about the existing file and pressed "No" – which, in the Yes/No/Cancel box, meant "keep both". **Finding: a "No" button that creates a file is a design error.**

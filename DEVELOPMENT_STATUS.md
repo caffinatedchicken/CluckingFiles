@@ -3,7 +3,8 @@
 ## 0.1.0-alpha.13 – permanent delete (2026-12-20)
 - `ops.DeletePermanent`: own walk, never enters links (removes the link itself with `os.Remove`), does not force read-only/in-use items (reported), cancel between items. Tests: link target survives (junction via `mklink /J` on Windows, symlink on Linux), cancel deletes nothing.
 - GUI: Shift+F8 / Shift+Delete, `askChoiceSafe` with *Cancel* first and Enter/Esc/close = Cancel, background job with progress and Esc, result and errors afterwards.
-- Checklist docs/M1B6_TEST.md. **Not verified on Windows yet.** With this all planned M1b operations exist.
+- Checklist docs/M1B6_TEST.md. With this all planned M1b operations exist.
+- **Verified on Windows (owner, 14:56–14:57):** box shows the warning with *Annullér* focused; Enter → "Intet blev slettet" (2); Shift+F8 + Esc → nothing deleted (3); click *Slet permanent* on a copy of `1 test.mp4` (1.9 GB) → gone and **not** in the Recycle Bin (4). Not yet: junction inside a folder (5), read-only (6), Esc during a big delete (7).
 
 ## 0.1.0-alpha.12 – clipboard diagnostics (2026-12-20)
 - **Owner test of alpha.11 (12:23–12:42):** Ctrl+C status "1 element(er) på udklipsholderen"; Ctrl+V in Explorer does nothing; Ctrl+V in CluckingFiles: "Ingen filer på udklipsholderen". → our clipboard data is not there (or not readable) on the owner's machine.

@@ -1,9 +1,14 @@
-**CluckingFiles 0.1.0-alpha.11 – clipboard**
+**CluckingFiles 0.1.0-alpha.12 – clipboard (diagnostics)**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### alpha.12 – clipboard diagnostics
+- Owner test of alpha.11: Ctrl+C said "1 item on the clipboard", but Ctrl+V (in CluckingFiles and in Explorer) found nothing.
+- A new Windows test writes files to the real clipboard and reads them back: **passes** on the GitHub Windows runner, so the data format is right.
+- Ctrl+C / Ctrl+V now show the exact Windows error in the status line, to find what is different on the owner's machine.
 
 ### New in alpha.11 – clipboard (Ctrl+C / Ctrl+X / Ctrl+V)
 - Files go on the **real Windows clipboard**, so it works both ways with Explorer: copy in CluckingFiles → paste in Explorer, and copy or cut in Explorer → paste in CluckingFiles.

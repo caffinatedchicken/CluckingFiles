@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.12 – clipboard diagnostics (2026-12-20)
+- **Owner test of alpha.11 (12:23–12:42):** Ctrl+C status "1 element(er) på udklipsholderen"; Ctrl+V in Explorer does nothing; Ctrl+V in CluckingFiles: "Ingen filer på udklipsholderen". → our clipboard data is not there (or not readable) on the owner's machine.
+- `clipWrite`/`clipRead` split out with real error values; new `TestClipboardRoundTrip` (writes CF_HDROP + Preferred DropEffect with a hidden owner window, reads back, æøå path, cut = move): **PASS on the Windows CI runner** – the format is correct. CI now also runs `./cmd/...` tests.
+- Status line now shows the Windows error from OpenClipboard / EmptyClipboard / SetClipboardData / GetClipboardData. Waiting for the owner's result. Suspects: another program clearing or isolating the clipboard (security software, clipboard manager).
+
 ## 0.1.0-alpha.11 – clipboard (2026-12-20)
 - Ctrl+C / Ctrl+X put the selection on the Windows clipboard as `CF_HDROP` (+ `Preferred DropEffect` copy/move), so Explorer can paste it. Ctrl+V reads `CF_HDROP` + effect from any program and runs it through `runTransfer` (same plan, question box, engine, cancel) – never through the shell. A cut is cleared after it is used. Files from several folders are refused for now; cut + paste into the same folder does nothing and says so. Context menu Paste enabled when the clipboard has files.
 - `transfer` split into `transfer` (F5/F6) and `runTransfer(srcDir, names, dst, move)`; after a move every pane showing the source folder is refreshed.

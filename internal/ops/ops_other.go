@@ -5,6 +5,7 @@ package ops
 import (
 	"errors"
 	"os"
+	"syscall"
 )
 
 const sep = "/"
@@ -22,4 +23,12 @@ func renameNoReplace(src, dst string, caseOnly bool) error {
 		}
 	}
 	return os.Rename(src, dst)
+}
+
+func isCrossDevice(err error) bool {
+	var le *os.LinkError
+	if errors.As(err, &le) {
+		err = le.Err
+	}
+	return errors.Is(err, syscall.EXDEV)
 }

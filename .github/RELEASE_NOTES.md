@@ -1,9 +1,16 @@
-**CluckingFiles 0.1.0-alpha.9 – copy**
+**CluckingFiles 0.1.0-alpha.10 – move**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.10 – move (F6)
+- **F6** (or right-click → *Move to other pane*) moves the selection to the other pane's folder. Same question box as copy: *Move / Cancel*, or with existing names *Skip existing / Keep both – copy as (2) / Cancel*. Nothing is ever overwritten.
+- **Same drive:** one rename per item – instant, nothing is copied. Links move along as links.
+- **Another drive:** each file is copied exactly like F5 (`.cluckpart`, size check) and the original is removed **only after its copy is complete**. A source folder is removed only when it is empty. Links stay at the source and are reported; what they point to is never touched.
+- **Esc** cancels: finished files are moved, the file in progress is removed from the target and **still at the source**.
+- Shift+F6 is still rename.
 
 ### Fixed in alpha.9
 - The question box grows wide enough for its buttons (the Danish "Spring eksisterende over" stuck out of the box).
@@ -39,4 +46,4 @@ Try it on a test folder first.
 F7 new folder, F2 / Shift+F6 rename (never replaces anything), refused names explained, right-click menu.
 
 ### Not yet
-Move (next), permanent delete (last), overwrite on conflict, copying links.
+Permanent delete (last), overwrite on conflict, copying links, clipboard (Ctrl+C/X/V).

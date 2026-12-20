@@ -44,3 +44,6 @@ func long(p string) string {
 	}
 	return `\\?\` + p
 }
+
+// ERROR_NOT_SAME_DEVICE: the rename would cross drives.
+func isCrossDevice(err error) bool { return errors.Is(err, syscall.Errno(17)) }

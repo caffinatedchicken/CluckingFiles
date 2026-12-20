@@ -1,5 +1,11 @@
 # Development status
 
+## 0.1.0-alpha.10 – M1b-4: move (2026-12-20)
+- `ops.Move`: same drive = `MoveFileExW` without replace per top-level item (nothing copied); on `ERROR_NOT_SAME_DEVICE` (other drive, or a mount point inside a drive) → `moveAcross`: per file copy exactly as `Copy` (`.cluckpart`, `O_EXCL`, size check) then remove the source file; source folder removed only when empty; links stay at the source and are reported; cancel leaves the current file at the source. Conflicts as copy (skip / keep both), never overwrite.
+- GUI: F6 / context menu "Move to other pane", same question box and progress as copy, both panes refreshed afterwards; Shift+F6 stays rename.
+- **Tested:** 4 new move tests (same-drive rename, conflicts skip/keep both, cross-drive path incl. link staying and its target untouched, cancel keeps source) on Linux `-race`; Windows CI below. Checklist docs/M1B4_TEST.md; the cross-drive lines need a second drive or USB stick.
+- Known: read-only files cannot be removed from the source after copying (reported, both copies stay); attributes not copied.
+
 ## 0.1.0-alpha.9 – question box fits its buttons (2026-12-19)
 - **Verified on Windows (owner, alpha.8, 23:25):** copying onto an existing name → *Skip existing* copied nothing (no file, no `.cluckpart`, no `(2)`); *Cancel* copied nothing. Labelled buttons understood without explanation.
 - **Found:** the first button stuck out of the box (button widths larger than the fixed 500 px box). **Fix:** buttons are measured first and the box widens to fit; text wrap estimate follows the width. Not yet re-tested.

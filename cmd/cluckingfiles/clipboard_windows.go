@@ -45,9 +45,11 @@ func effectFormat() uintptr {
 	return cfPreferredEffect
 }
 
-func openClip() bool {
+func openClip() bool { return openClipFor(mainWnd) }
+
+func openClipFor(owner uintptr) bool {
 	for i := 0; i < 5; i++ { // another program may hold it for a moment
-		if r, _, _ := pOpenClipboard.Call(mainWnd); r != 0 {
+		if r, _, _ := pOpenClipboard.Call(owner); r != 0 {
 			return true
 		}
 		time.Sleep(20 * time.Millisecond)
@@ -70,19 +72,16 @@ func globalBytes(b []byte) uintptr {
 	return h
 }
 
-// clipPut puts the selected items on the clipboard; cut = Ctrl+X.
-func clipPut(p *pane, cut bool) {
-	if p.path == "" {
-		return
-	}
-	names := selectedNames(p)
-	if len(names) == 0 {
-		return
-	}
+// clipWrite puts full paths on the clipboard as CF_HDROP (+ Preferred
+// DropEffect). owner must be a window of this process.
+func clipWrite(owner uintptr, paths []string, cut bool) error {
 	// DROPFILES header (20 bytes): pFiles=20, pt={0,0}, fNC=0, fWide=1
 	buf := []byte{20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0}
-	for _, n := range names {
-		u, _ := syscall.UTF16FromString(filepath.Join(p.path, n))
+	for _, x := range paths {
+		u, err := syscall.UTF16FromString(x)
+		if err != nil {
+			return err
+		}
 		for _, c := range u {
 			buf = append(buf, byte(c), byte(c>>8))
 		}
@@ -92,18 +91,71 @@ func clipPut(p *pane, cut bool) {
 	if cut {
 		effect = effectMove
 	}
-	if !openClip() {
-		setText(statusLbl, tr("clip.busy"))
-		return
+	if !openClipFor(owner) {
+		return fmt.Errorf("OpenClipboard failed")
 	}
 	defer pCloseClipboard.Call()
-	pEmptyClipboard.Call()
-	if h := globalBytes(buf); h == 0 || func() bool { r, _, _ := pSetClipboardData.Call(cfHDrop, h); return r == 0 }() {
-		setText(statusLbl, tr("clip.busy"))
-		return
+	if r, _, e := pEmptyClipboard.Call(); r == 0 {
+		return fmt.Errorf("EmptyClipboard: %v", e)
+	}
+	h := globalBytes(buf)
+	if h == 0 {
+		return fmt.Errorf("GlobalAlloc failed")
+	}
+	if r, _, e := pSetClipboardData.Call(cfHDrop, h); r == 0 {
+		pGlobalFree.Call(h)
+		return fmt.Errorf("SetClipboardData(CF_HDROP): %v", e)
 	}
 	if h := globalBytes([]byte{byte(effect), byte(effect >> 8), byte(effect >> 16), byte(effect >> 24)}); h != 0 {
-		pSetClipboardData.Call(effectFormat(), h)
+		if r, _, _ := pSetClipboardData.Call(effectFormat(), h); r == 0 {
+			pGlobalFree.Call(h)
+		}
+	}
+	return nil
+}
+
+// clipRead returns the files on the clipboard and whether they were cut.
+func clipRead(owner uintptr) (paths []string, move bool, err error) {
+	if !openClipFor(owner) {
+		return nil, false, fmt.Errorf("OpenClipboard failed")
+	}
+	defer pCloseClipboard.Call()
+	h, _, e := pGetClipboardData.Call(cfHDrop)
+	if h == 0 {
+		return nil, false, fmt.Errorf("GetClipboardData(CF_HDROP): %v", e)
+	}
+	n, _, _ := pDragQueryFileW.Call(h, 0xFFFFFFFF, 0, 0)
+	for i := uintptr(0); i < n; i++ {
+		l, _, _ := pDragQueryFileW.Call(h, i, 0, 0)
+		b := make([]uint16, l+1)
+		pDragQueryFileW.Call(h, i, uintptr(unsafe.Pointer(&b[0])), l+1)
+		paths = append(paths, syscall.UTF16ToString(b))
+	}
+	if eh, _, _ := pGetClipboardData.Call(effectFormat()); eh != 0 {
+		if ptr, _, _ := pGlobalLock.Call(eh); ptr != 0 {
+			move = *(*uint32)(unsafe.Pointer(ptr))&effectMove != 0
+			pGlobalUnlock.Call(eh)
+		}
+	}
+	return paths, move, nil
+}
+
+// clipPut puts the selected items on the clipboard; cut = Ctrl+X.
+func clipPut(p *pane, cut bool) {
+	if p.path == "" {
+		return
+	}
+	names := selectedNames(p)
+	if len(names) == 0 {
+		return
+	}
+	var paths []string
+	for _, n := range names {
+		paths = append(paths, filepath.Join(p.path, n))
+	}
+	if err := clipWrite(mainWnd, paths, cut); err != nil {
+		setText(statusLbl, tr("clip.busy")+" ("+err.Error()+")")
+		return
 	}
 	key := "clip.copied"
 	if cut {
@@ -126,29 +178,11 @@ func clipPaste(p *pane) {
 		setText(statusLbl, tr("clip.empty"))
 		return
 	}
-	if !openClip() {
-		setText(statusLbl, tr("clip.busy"))
+	paths, move, err := clipRead(mainWnd)
+	if err != nil {
+		setText(statusLbl, tr("clip.empty")+" ("+err.Error()+")")
 		return
 	}
-	var paths []string
-	h, _, _ := pGetClipboardData.Call(cfHDrop)
-	if h != 0 {
-		n, _, _ := pDragQueryFileW.Call(h, 0xFFFFFFFF, 0, 0)
-		for i := uintptr(0); i < n; i++ {
-			l, _, _ := pDragQueryFileW.Call(h, i, 0, 0)
-			b := make([]uint16, l+1)
-			pDragQueryFileW.Call(h, i, uintptr(unsafe.Pointer(&b[0])), l+1)
-			paths = append(paths, syscall.UTF16ToString(b))
-		}
-	}
-	move := false
-	if e, _, _ := pGetClipboardData.Call(effectFormat()); e != 0 {
-		if ptr, _, _ := pGlobalLock.Call(e); ptr != 0 {
-			move = *(*uint32)(unsafe.Pointer(ptr))&effectMove != 0
-			pGlobalUnlock.Call(e)
-		}
-	}
-	pCloseClipboard.Call()
 	if len(paths) == 0 {
 		setText(statusLbl, tr("clip.empty"))
 		return

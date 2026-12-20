@@ -21,7 +21,7 @@ jobs:
         with:
           go-version: "1.24"
       - name: Test
-        run: go test -count=1 -v ./internal/...
+        run: go test -count=1 -v ./internal/... ./cmd/...
 
   build:
     needs: test-windows

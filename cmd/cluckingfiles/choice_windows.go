@@ -17,6 +17,7 @@ var (
 		done   bool
 		result int
 		n      int
+		cancel int
 	}
 )
 
@@ -30,13 +31,13 @@ func choiceProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		case id == idOK: // Enter
 			choiceState.result, choiceState.done = 0, true
 		case id == idCancel: // Esc
-			choiceState.result, choiceState.done = choiceState.n-1, true
+			choiceState.result, choiceState.done = choiceState.cancel, true
 		case id >= 100 && id < 100+choiceState.n:
 			choiceState.result, choiceState.done = id-100, true
 		}
 		return 0
 	case wmClose:
-		choiceState.result, choiceState.done = choiceState.n-1, true
+		choiceState.result, choiceState.done = choiceState.cancel, true
 		return 0
 	}
 	r, _, _ := pDefWindowProcW.Call(h, uintptr(msg), wp, lp)
@@ -44,6 +45,13 @@ func choiceProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 }
 
 func askChoice(owner HWND, title, text string, buttons []string) int {
+	return askChoiceSafe(owner, title, text, buttons, len(buttons)-1)
+}
+
+// askChoiceSafe: Esc and the close box give the button at index cancel. For a
+// dangerous question put the safe button first and pass cancel 0, so Enter,
+// Esc and the close box all choose it.
+func askChoiceSafe(owner HWND, title, text string, buttons []string, cancel int) int {
 	inst, _, _ := pGetModuleHandleW.Call(0)
 	cls := u16("CluckingFilesChoice")
 	if !choiceClassDone {
@@ -85,7 +93,7 @@ func askChoice(owner HWND, title, text string, buttons []string) int {
 	dlg, _, _ := pCreateWindowExW.Call(wsExDlgMod, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(u16(title))),
 		style, uintptr(x), uintptr(y), uintptr(w), uintptr(hh), owner, 0, inst, 0)
 	if dlg == 0 {
-		return len(buttons) - 1
+		return cancel
 	}
 	lbl := child(dlg, "STATIC", ssNoPrefix|ssLeft, 0, 10)
 	setText(lbl, strings.ReplaceAll(text, "\n", "\r\n"))
@@ -106,7 +114,7 @@ func askChoice(owner HWND, title, text string, buttons []string) int {
 			first = btn
 		}
 	}
-	choiceState.done, choiceState.result, choiceState.n = false, len(buttons)-1, len(buttons)
+	choiceState.done, choiceState.result, choiceState.n, choiceState.cancel = false, cancel, len(buttons), cancel
 	pEnableWindow.Call(owner, 0)
 	pShowWindow.Call(dlg, 5)
 	pSetForegroundWnd.Call(dlg)

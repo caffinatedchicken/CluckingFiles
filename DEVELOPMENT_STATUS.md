@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.13 – permanent delete (2026-12-20)
+- `ops.DeletePermanent`: own walk, never enters links (removes the link itself with `os.Remove`), does not force read-only/in-use items (reported), cancel between items. Tests: link target survives (junction via `mklink /J` on Windows, symlink on Linux), cancel deletes nothing.
+- GUI: Shift+F8 / Shift+Delete, `askChoiceSafe` with *Cancel* first and Enter/Esc/close = Cancel, background job with progress and Esc, result and errors afterwards.
+- Checklist docs/M1B6_TEST.md. **Not verified on Windows yet.** With this all planned M1b operations exist.
+
 ## 0.1.0-alpha.12 – clipboard diagnostics (2026-12-20)
 - **Owner test of alpha.11 (12:23–12:42):** Ctrl+C status "1 element(er) på udklipsholderen"; Ctrl+V in Explorer does nothing; Ctrl+V in CluckingFiles: "Ingen filer på udklipsholderen". → our clipboard data is not there (or not readable) on the owner's machine.
 - `clipWrite`/`clipRead` split out with real error values; new `TestClipboardRoundTrip` (writes CF_HDROP + Preferred DropEffect with a hidden owner window, reads back, æøå path, cut = move): **PASS on the Windows CI runner** – the format is correct. CI now also runs `./cmd/...` tests.

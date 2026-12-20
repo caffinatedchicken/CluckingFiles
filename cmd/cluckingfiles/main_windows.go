@@ -122,7 +122,7 @@ func handleKey(h HWND, vk uintptr) bool {
 		renameItem(panes[i])
 		return true
 	case (vk == vkF8 || vk == vkDelete) && keyDown(vkShift):
-		setText(statusLbl, tr("del.permlater"))
+		purgeItems(panes[i])
 		return true
 	case vk == vkF8, vk == vkDelete:
 		deleteItems(panes[i])
@@ -776,6 +776,10 @@ const copyTimer = 7
 var job struct {
 	running    bool
 	move       bool
+	purge      bool
+	purgeRes   ops.PurgeResult
+	purgeTotal int
+	purgeDir   *pane
 	closeAfter bool
 	cancel     context.CancelFunc
 	prog       *ops.Progress
@@ -866,6 +870,7 @@ func runTransfer(srcDir string, names []string, dst *pane, move bool) {
 		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	job.purge = false
 	job.running, job.move, job.closeAfter, job.cancel, job.plan, job.dst = true, move, false, cancel, plan, dst
 	job.prog = &ops.Progress{}
 	job.done = make(chan copyDone, 1)
@@ -888,12 +893,20 @@ func copyTick() {
 		pKillTimer.Call(mainWnd, copyTimer)
 		job.running = false
 		job.cancel()
-		finishCopy(d)
+		if job.purge {
+			finishPurge(d.err)
+		} else {
+			finishCopy(d)
+		}
 		if job.closeAfter {
 			pDestroyWindow.Call(mainWnd)
 		}
 		return
 	default:
+	}
+	if job.purge {
+		setText(statusLbl, fmt.Sprintf(tr("purge.progress"), job.prog.Files.Load(), job.purgeTotal))
+		return
 	}
 	pct := 100
 	if job.plan.Bytes > 0 {
@@ -966,4 +979,93 @@ func kind(key string, move bool) string {
 		}
 	}
 	return key
+}
+
+// ---- permanent delete (Shift+F8 / Shift+Delete) ----
+
+func purgeItems(p *pane) {
+	defer focusActive()
+	if p.path == "" || job.running {
+		return
+	}
+	names := selectedNames(p)
+	if len(names) == 0 {
+		return
+	}
+	plan := ops.PlanDelete(p.path, names)
+	what := "“" + listing.Visible(names[0]) + "”"
+	if len(names) > 1 {
+		what = fmt.Sprintf(tr("del.nitems"), len(names))
+	}
+	atLeast := ""
+	if plan.Partial {
+		atLeast = tr("del.atleast")
+	}
+	q := fmt.Sprintf(tr("purge.q"), what) + "\n\n" + atLeast + fmt.Sprintf(tr("del.totals"), plan.Files, plan.Dirs, listing.FormatSize(plan.Bytes))
+	if plan.Links > 0 {
+		q += "\n" + fmt.Sprintf(tr("del.links"), plan.Links)
+	}
+	if len(names) > 1 {
+		q += "\n"
+		for k, n := range names {
+			if k == 8 {
+				q += "\n…"
+				break
+			}
+			q += "\n  " + listing.Visible(n)
+		}
+	}
+	q += "\n\n" + tr("purge.warn")
+	// The safe button is first: Enter, Esc and the close box all cancel.
+	if askChoiceSafe(mainWnd, tr("purge.title"), q, []string{tr("cancel"), tr("purge.btn")}, 0) != 1 {
+		setText(statusLbl, tr("purge.none"))
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	job.running, job.purge, job.move, job.closeAfter, job.cancel = true, true, false, false, cancel
+	job.prog = &ops.Progress{}
+	job.purgeTotal = plan.Files
+	job.purgeDir = p
+	job.done = make(chan copyDone, 1)
+	go func(prog *ops.Progress, done chan copyDone) {
+		r, err := ops.DeletePermanent(ctx, plan, prog)
+		job.purgeRes = r
+		done <- copyDone{err: err}
+	}(job.prog, job.done)
+	pSetTimer.Call(mainWnd, copyTimer, 200, 0)
+	copyTick()
+}
+
+func finishPurge(err error) {
+	defer focusActive()
+	r := job.purgeRes
+	msg := fmt.Sprintf(tr("purge.done"), r.Files, r.Dirs)
+	if errors.Is(err, ops.ErrCancelled) {
+		msg = fmt.Sprintf(tr("purge.cancelled"), r.Files)
+	}
+	if r.Links > 0 {
+		msg += " · " + fmt.Sprintf(tr("purge.links"), r.Links)
+	}
+	p := job.purgeDir
+	idx := focused(p.list)
+	navigate(p, p.path, "")
+	if idx >= len(p.entries) {
+		idx = len(p.entries) - 1
+	}
+	if idx >= 0 {
+		selectOnly(p.list, idx)
+	}
+	refreshOthers(p)
+	setText(statusLbl, msg)
+	if len(r.Errors) > 0 {
+		list := ""
+		for k, e := range r.Errors {
+			if k == 8 {
+				list += "\n…"
+				break
+			}
+			list += "\n" + listing.Visible(e)
+		}
+		msgBox(mainWnd, msg+"\n\n"+fmt.Sprintf(tr("purge.errors"), len(r.Errors))+list, tr("purge.title"), mbOK|mbIconWarning)
+	}
 }

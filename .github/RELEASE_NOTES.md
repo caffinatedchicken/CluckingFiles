@@ -1,9 +1,16 @@
-**CluckingFiles 0.1.0-alpha.12 – clipboard (diagnostics)**
+**CluckingFiles 0.1.0-alpha.13 – permanent delete**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.13 – permanent delete (Shift+F8 / Shift+Delete)
+- Deletes **without the Recycle Bin**. One question that says so plainly, with totals and names.
+- **The safe button comes first: Enter, Esc and the close box all mean Cancel.** You have to click *Delete permanently*.
+- Links and junctions are removed as links – never entered, what they point to is never touched.
+- Read-only or in-use items are not forced; they are listed afterwards.
+- **Esc stops** between files; the status line says how many were already deleted.
 
 ### alpha.12 – clipboard diagnostics
 - Owner test of alpha.11: Ctrl+C said "1 item on the clipboard", but Ctrl+V (in CluckingFiles and in Explorer) found nothing.
@@ -58,4 +65,4 @@ Try it on a test folder first.
 F7 new folder, F2 / Shift+F6 rename (never replaces anything), refused names explained, right-click menu.
 
 ### Not yet
-Permanent delete (last), overwrite on conflict, copying links.
+Overwrite on conflict, copying links, attributes.

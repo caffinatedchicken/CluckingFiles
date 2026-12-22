@@ -3,7 +3,7 @@
 ## 0.1.0-alpha.31 – BAWK Glyphs in the lists (2026-12-23)
 - Owner supplied "BAWK Glyphs / Forged Edition v0.1" (24 glyphs, SVG + PNG 16–64, own artwork, free to use in BAWK projects; SVGs checked: no scripts, no external links). Kept in assets/glyphs-svg; nine PNG glyphs × 4 sizes embedded via internal/icons.
 - `internal/icons`: glyph per entry (kind + extension groups), size per DPI, alpha-weighted average colour, `Readable` (move toward text colour until 3:1 against the surface), `Tint` (alpha kept). Tests: mapping, sizes, every glyph loads at every size and is visible on every preset and on white.
-- GUI: shared image list (LVS_SHAREIMAGELISTS) of 32-bit icons (CreateDIBSection + CreateIconIndirect, straight alpha), rebuilt on skin change and DPI change; LVN_GETDISPINFO fills iImage. **Not verified on Windows yet.**
+- GUI: shared image list (LVS_SHAREIMAGELISTS) of 32-bit icons (CreateDIBSection + CreateIconIndirect, straight alpha), rebuilt on skin change and DPI change; LVN_GETDISPINFO fills iImage. **Seen working on Windows by the owner (2026-12-23, Obsidian, 100 % scaling):** gold folders, open folder for "..", audio glyphs on FLAC, plain file glyph on Cover.jpg. Idea from that screenshot: an image glyph for covers (jpg/png) is missing from the set.
 
 ## 0.1.0-alpha.30 – full names on hover (2026-12-23)
 - Owner tested alpha.29: in a wide window the long names now show in full ("pops out"); in a narrow one they are still cut, as expected. Added LVS_EX_LABELTIP so a cut name shows in full on hover. **Wider names verified on Windows; the tip not yet.**

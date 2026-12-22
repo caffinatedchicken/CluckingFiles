@@ -4,7 +4,7 @@
 - Owner wish: a PuTTY/KiTTY-like way to work on the two Kimsufi servers (apt update/upgrade, Ampache, Docker). A built-in terminal pane is M5 work (network code, terminal emulation); now: bookmarks that start Windows' own `ssh.exe` in Windows Terminal (`wt new-tab`) or a console.
 - `internal/servers`: strict `user@host[:port]` / IPv6 parsing (rejects option injection like `-oProxyCommand=…`, spaces, shell characters, bad ports), ssh argument building (`-p`, `-t` when a command is given), Windows command-line quoting, the apt command with a pause that contains no `;` (Windows Terminal separator) and no double quotes – tests.
 - GUI: Shift+F9 / Network menu: per server *Åbn SSH* and *apt update + upgrade*, *Tilføj server…* (name, then address), *Fjern*; saved in settings (no passwords, ever). Missing ssh.exe → explanation, no install.
-- **Not verified on Windows yet.**
+- **Verified on Windows by the owner (2026-12-22):** added the Ampache server (LAMP stack), logged in via the SSH tab, ran apt update – works. apt-upgrade button pause, the second server and remove still to report.
 
 ## 0.1.0-alpha.20 – CLUCKIFY integration (2026-12-22)
 - Owner's choice: status lamp, start via proxy, network via CLUCKIFY (the last belongs to M5 – noted in docs/TRANSFER_PLAN.md already: per-profile CLUCKIFY routes).

@@ -269,6 +269,7 @@ var texts = map[string][2]string{ // [en, da]
 	"ssh.started":         {"Opened %s (%s) in a terminal – log in there.", "Åbnede %s (%s) i en terminal – log ind dér."},
 	"m.language":          {"Language", "Sprog"},
 	"theme.system":        {"Windows colours", "Windows' farver"},
+	"theme.obsidian":      {"Obsidian", "Obsidian"},
 	"theme.light":         {"Light", "Lys"},
 	"theme.dark":          {"Dark", "Mørk"},
 	"theme.nightowl":      {"Night owl", "Natugle"},

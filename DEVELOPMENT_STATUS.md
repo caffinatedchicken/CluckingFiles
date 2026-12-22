@@ -1,7 +1,11 @@
 # Development status
 
+## 0.1.0-alpha.28 – Obsidian and skin fixes (2026-12-23)
+- Owner design brief "Obsidian & the Feather Forge" (docs not yet split out); step 1: semantic selection colours in `internal/theme` (Selection/SelText via Finish, contrast-tested incl. a sweep), Obsidian preset with the brief's palette.
+- GUI: SetWindowSubclass on lists (header NM_CUSTOMDRAW text colour) and tab controls (own WM_PAINT while skinned, accent underline for the active pane); list custom draw sets selected-row colours (CDIS_SELECTED cleared, clrText/clrTextBk). Repaint on pane switch. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.27 – quick drive switch (2026-12-22)
-- Owner wish: changing drive meant going all the way up. Path label is now clickable (SS_NOTIFY → STN_CLICKED) and opens the drive menu; per-pane `driveLast` map (settings.Pane.DriveLast, key = settings.DriveKey) recorded in afterNav, shown in the menu, used when switching; current drive checked, choosing it again = root; missing folder → root. Test for DriveKey and persistence. **Not verified on Windows yet.**
+- Owner wish: changing drive meant going all the way up. Path label is now clickable (SS_NOTIFY → STN_CLICKED) and opens the drive menu; per-pane `driveLast` map (settings.Pane.DriveLast, key = settings.DriveKey) recorded in afterNav, shown in the menu, used when switching; current drive checked, choosing it again = root; missing folder → root. Test for DriveKey and persistence. **Verified on Windows by the owner (2026-12-23): "precis som det skal".**
 
 ## 0.1.0-alpha.26 – compare fixes (2026-12-22)
 - Owner tested alpha.25 on Windows: album on D: vs a copy in C:\Tools – "9 same, 2 only right" selected the two missing tracks, F5 copied them, compare again → "11 same, looks the same". **Compare verified on Windows.**

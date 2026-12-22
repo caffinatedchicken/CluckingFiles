@@ -419,6 +419,7 @@ func create(h HWND) {
 	setText(hintLbl, tr("hint"))
 	pShowWindow.Call(hintLbl, 0) // the F-key bar replaces the key hint
 	startCluckifyLamp(h)
+	installSubclasses()
 
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -675,10 +676,12 @@ func updateLabels() {
 		}
 		setText(p.label, mark+nameOrDrives(p.path))
 	}
-	if curTheme != nil {
+	if curTheme != nil { // active-pane colours: label, tab underline, selection
 		for _, p := range panes {
 			if p != nil {
 				pInvalidateRect.Call(p.label, 0, 1)
+				pInvalidateRect.Call(p.tabCtl, 0, 1)
+				pInvalidateRect.Call(p.list, 0, 0)
 			}
 		}
 	}

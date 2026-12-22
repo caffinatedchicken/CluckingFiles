@@ -55,3 +55,21 @@ func TestResolveAndColorref(t *testing.T) {
 		t.Fatal(Mix(0, 0xFFFFFF, 0.5))
 	}
 }
+
+func TestSelectionReadable(t *testing.T) {
+	for _, p := range Presets {
+		r := Resolve(p.Key, 0)
+		if c := Contrast(r.SelText, r.Selection); c < 4.5 {
+			t.Errorf("%s: selected text contrast %.2f", p.Key, c)
+		}
+	}
+	for c := uint32(0); c < 0x1000000; c += 0x0F0F0F {
+		r := Resolve(Custom, c)
+		if Contrast(r.SelText, r.Selection) < 4.5 {
+			t.Errorf("custom %06X: selection unreadable", c)
+		}
+	}
+	if Resolve("obsidian", 0).Selection != 0x423827 {
+		t.Fatal("obsidian keeps its own selection colour")
+	}
+}

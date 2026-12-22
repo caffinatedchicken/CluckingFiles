@@ -40,8 +40,12 @@ func customDraw(p *pane, lp uintptr) uintptr {
 		return 0x20 // CDRF_NOTIFYITEMDRAW
 	case 0x10001: // CDDS_ITEMPREPAINT
 		i := int(cd.ItemSpec)
+		changed := selectionColours(p, lp)
 		if boldFont != 0 && i >= 0 && i < len(p.entries) && p.entries[i].IsContainer() {
 			pSelectObject.Call(cd.HDC, boldFont)
+			changed = true
+		}
+		if changed {
 			return 0x2 // CDRF_NEWFONT
 		}
 	}

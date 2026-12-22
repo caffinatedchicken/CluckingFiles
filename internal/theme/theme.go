@@ -14,6 +14,9 @@ type Theme struct {
 	Muted   uint32 // inactive pane label
 	Accent  uint32 // active pane label
 	Dark    bool
+	// Selected rows (0 = derived from Surface and Accent by Finish).
+	Selection uint32
+	SelText   uint32
 }
 
 // System means "use Windows' own colours" – no override at all.
@@ -24,6 +27,9 @@ const Custom = "custom"
 
 // Presets, in menu order. All original colours – nothing copied.
 var Presets = []Theme{
+	// Obsidian (owner design 2026-12-23): graphite with antique gold.
+	{Key: "obsidian", Window: 0x101319, Surface: 0x171C24, Text: 0xD1D8E1, Muted: 0x9DAAB9, Accent: 0xD9B36B, Dark: true,
+		Selection: 0x423827, SelText: 0xEFC981},
 	{Key: "light", Window: 0xF3F1EC, Surface: 0xFFFFFF, Text: 0x1E1E1E, Muted: 0x6B6760, Accent: 0x8A5A00},
 	{Key: "dark", Window: 0x202124, Surface: 0x2A2B2F, Text: 0xE8E6E3, Muted: 0x9A9893, Accent: 0xF2B84B, Dark: true},
 	{Key: "nightowl", Window: 0x0F1626, Surface: 0x152036, Text: 0xD9E2F2, Muted: 0x8492AA, Accent: 0x7FB2FF, Dark: true},
@@ -36,15 +42,31 @@ var Presets = []Theme{
 func Resolve(key string, base uint32) *Theme {
 	if key == Custom {
 		t := FromBase(base)
+		t.Finish()
 		return &t
 	}
 	for i := range Presets {
 		if Presets[i].Key == key {
 			t := Presets[i]
+			t.Finish()
 			return &t
 		}
 	}
 	return nil
+}
+
+// Finish fills derived colours (selected rows) and keeps them readable.
+func (t *Theme) Finish() {
+	if t.Selection == 0 && t.SelText == 0 {
+		t.Selection = Mix(t.Surface, t.Accent, 0.28)
+		t.SelText = t.Text
+	}
+	if Contrast(t.SelText, t.Selection) < 4.5 {
+		t.SelText = 0xFFFFFF
+		if Contrast(0x000000, t.Selection) > Contrast(0xFFFFFF, t.Selection) {
+			t.SelText = 0x000000
+		}
+	}
 }
 
 // FromBase builds a whole scheme in shades of one colour: the window gets

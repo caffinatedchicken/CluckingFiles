@@ -1,9 +1,14 @@
-**CluckingFiles 0.1.0-alpha.27 – Quick drive switch**
+**CluckingFiles 0.1.0-alpha.28 – Obsidian**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.28 – Obsidian and skin fixes (step 1 of the owner's "Obsidian & Feather Forge" design)
+- New skin **Obsidian** (Konfiguration → Udseende): graphite with antique gold, gold selection.
+- With any skin: **readable column headers** (text in the skin's colour), a **dark tab row** drawn in the skin's shades with a gold underline under the active pane's tab, and **selected rows in the skin's colours** – brighter in the active pane, dimmer in the other.
+- Windows' own colours are unchanged. Still native: menus that fold out, dialogs and scroll bars follow Windows where it allows.
 
 ### New in alpha.27 – quick drive switch
 - **Click the path above a pane** (or Alt+F1 / Alt+F2) → the drive menu. No more going all the way up to change drive.

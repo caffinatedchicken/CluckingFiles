@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.25 – Folders in bold**
+**CluckingFiles 0.1.0-alpha.26 – Compare fixes**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.26
+- Compare folders no longer says "the folders look the same" when the only thing in common is a sub-folder it did not open – it now says so and suggests going into it. The box title no longer shows the key hint.
 
 ### New in alpha.25
 - **Folders are shown in bold** (also "..", drives and links to folders), so they stand apart from files at a glance (owner wish).

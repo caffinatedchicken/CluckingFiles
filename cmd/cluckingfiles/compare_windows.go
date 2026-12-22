@@ -44,9 +44,14 @@ func compareFolders() {
 		summary += "\n\n" + tr("cmp.filtered")
 	}
 	if len(res.SelectL)+len(res.SelectR) == 0 {
-		summary = tr("cmp.equal") + "\n\n" + summary
+		head := tr("cmp.equal")
+		if res.FolderPair > 0 {
+			head = fmt.Sprintf(tr("cmp.equalButFolders"), res.FolderPair)
+		}
+		summary = head + "\n\n" + summary
 	}
 	updateStatus()
 	setText(statusLbl, fmt.Sprintf(tr("cmp.status"), len(res.SelectL), len(res.SelectR)))
-	msgBox(mainWnd, summary, tr("m.compare"), mbOK|mbIconInformation)
+	title, _, _ := strings.Cut(tr("m.compare"), "\t") // without the menu's key hint
+	msgBox(mainWnd, summary, title, mbOK|mbIconInformation)
 }

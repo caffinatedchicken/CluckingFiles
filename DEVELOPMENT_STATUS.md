@@ -1,5 +1,9 @@
 # Development status
 
+## 0.1.0-alpha.26 – compare fixes (2026-12-22)
+- Owner tested alpha.25 on Windows: album on D: vs a copy in C:\Tools – "9 same, 2 only right" selected the two missing tracks, F5 copied them, compare again → "11 same, looks the same". **Compare verified on Windows.**
+- Found by the owner's screenshots: parent folders with only a shared sub-folder were reported as "look the same" (0 files compared) – now an honest message; the key hint is removed from the box title.
+
 ## 0.1.0-alpha.25 – folders in bold (2026-12-22)
 - NM_CUSTOMDRAW on the file lists: rows that open as a folder get a bold font (CDRF_NEWFONT). **Not verified on Windows yet.**
 

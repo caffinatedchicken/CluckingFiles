@@ -232,6 +232,9 @@ func handleKey(h HWND, vk uintptr) bool {
 	case vk == vkF7:
 		newFolder(panes[i])
 		return true
+	case vk == vkF2 && keyDown(vkShift):
+		compareFolders()
+		return true
 	case vk == vkF2, vk == vkF6 && keyDown(vkShift):
 		renameItem(panes[i])
 		return true

@@ -1,9 +1,14 @@
-**CluckingFiles 0.1.0-alpha.23 – Skinned menu bar**
+**CluckingFiles 0.1.0-alpha.24 – Compare folders**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.24 – Compare folders (Shift+F2)
+- Værktøjer → **Sammenlign mapper** or **Shift+F2**: compares the two panes by name (case-insensitive), size and time (±2 s for FAT/exFAT). Each pane then has selected what exists only there, is newer there, or differs without a clear winner – press **F5** to copy it across.
+- A summary box shows the counts. Folders present on both sides are not opened (yet); links are never followed. Nothing is changed by comparing.
+- Honest limit: same size and time counts as "same" – content comparison (checksums) comes next.
 
 ### New in alpha.23
 - With a skin on, the **menu bar** follows it too (owner-drawn top-level items, hover in the accent shade; Alt+letter still works). The drop-down menus keep Windows' own look; on Windows 11 a thin light line under the bar can remain – Windows draws it.

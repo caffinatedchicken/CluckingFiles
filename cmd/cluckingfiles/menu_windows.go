@@ -143,7 +143,7 @@ func buildMenu(h HWND) {
 		{cmdLockTab, "m.locktab", false}, {cmdRenameTab, "m.renametab", false},
 	})
 	add("mb.tools", []menuEntry{
-		{cmdSearch, "m.search", true}, {cmdCompare, "m.compare", false}, {cmdSync, "m.sync", false},
+		{cmdSearch, "m.search", true}, {cmdCompare, "m.compare", true}, {cmdSync, "m.sync", false},
 		{cmdArchive, "m.archive", false}, {0, "-", false}, {cmdHash, "m.hash", true}, {cmdVerify, "m.verify", true},
 		{0, "-", false}, {cmdTerminal, "m.terminal", true},
 	})
@@ -298,6 +298,8 @@ func runCommand(id int) {
 		}
 	case cmdProxy:
 		startViaProxy(p)
+	case cmdCompare:
+		compareFolders()
 	case cmdSSH:
 		sshMenu(p)
 	case cmdRefresh:

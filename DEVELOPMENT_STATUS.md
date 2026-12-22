@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.24 – compare folders (2026-12-22)
+- `listing.Compare`: by lower-case name; Same / OnlyLeft / OnlyRight / LeftNewer / RightNewer / Differs / KindDiffers; ±2 s tolerance; folders by presence only; selection lists for each side. Tests.
+- GUI: Shift+F2 and Værktøjer → Sammenlign mapper (was "kommer"); selects in both panes, summary box, note when a filter/hidden setting limits what was compared. Read-only.
+- **Not verified on Windows yet** – docs/COMPARE_TEST.md.
+
 ## 0.1.0-alpha.23 – skinned menu bar (2026-12-22)
 - Owner saw alpha.22 dark skin working (lists, labels, F-key bar, status, accent path); asked for the white menu bar to follow. Top-level items now MF_OWNERDRAW with WM_MEASUREITEM/WM_DRAWITEM, bar background via SetMenuInfo(MIM_BACKGROUND), WM_MENUCHAR for Alt+letter. Rebuilt when a skin is switched on/off. **Not verified on Windows yet.** The tab row is still light (next).
 

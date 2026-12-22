@@ -118,3 +118,16 @@ that than easy to break or unencrypted."**
 - **Tests:** wrong passphrase · changed byte anywhere (refused) · changed
   header (refused) · old egg version still readable · egg from another app
   refused · nothing secret in logs · restore preview shows no secrets.
+
+## The Nest – one folder for all BAWK eggs (owner, 2026-12-22)
+
+- One folder (anywhere: cloud drive, USB stick) holding one egg per app:
+  `CLUCKIFY.egg`, `CluckingFiles.egg`, … plus a plain `NEST.txt` saying what
+  it is and how to restore (no secrets).
+- One passphrase for the whole Nest is allowed (simplest after a disaster);
+  each egg still has its own salt, so one egg's key opens nothing else.
+- Restore order suggestion: CLUCKIFY first (network rules and endpoints),
+  then the apps that use it.
+- Each app restores only its own egg and never touches another app's.
+- Optional app lock (PIN/passphrase on start or before using a login) for
+  shared Windows accounts – off by default.

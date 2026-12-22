@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.29 – Wider names**
+**CluckingFiles 0.1.0-alpha.30 – Full names on hover**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.30
+- When a name is still cut off (narrow window), **hovering it shows the whole name** in a small tip.
 
 ### New in alpha.29
 - The **name column takes all the free width** (measured from the list itself, so it grows when there is no scroll bar and adjusts when one appears). Size, date and attribute columns are a little narrower – long file names are cut off much less.

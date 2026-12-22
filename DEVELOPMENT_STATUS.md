@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.30 – full names on hover (2026-12-23)
+- Owner tested alpha.29: in a wide window the long names now show in full ("pops out"); in a narrow one they are still cut, as expected. Added LVS_EX_LABELTIP so a cut name shows in full on hover. **Wider names verified on Windows; the tip not yet.**
+
 ## 0.1.0-alpha.29 – wider names (2026-12-23)
 - Owner compared alpha.28 (Obsidian) with Total Commander side by side: Obsidian, readable headers, dark tabs with gold underline and skinned selection seen working. Names were cut while the attribute column stood half empty → `fitColumns`: name width = list client width − fixed columns (100/120/42 at 96 dpi), re-fitted after every listing (scroll bar may appear). **Not verified on Windows yet.**
 

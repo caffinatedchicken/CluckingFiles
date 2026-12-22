@@ -405,7 +405,7 @@ func create(h HWND) {
 		p.filterEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 600+i)
 		pShowWindow.Call(p.filterEd, 0)
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
-		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf)
+		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf|0x4000) // + LVS_EX_LABELTIP: full name on hover when cut off
 		addColumn(p.list, 0, tr("col.name"), scale(300), false)
 		addColumn(p.list, 1, tr("col.size"), scale(colSizeW), true)
 		addColumn(p.list, 2, tr("col.date"), scale(colDateW), false)

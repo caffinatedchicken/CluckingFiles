@@ -45,6 +45,8 @@ var (
 	pTrackPopupMenu     = user32.NewProc("TrackPopupMenu")
 	pGetCursorPos       = user32.NewProc("GetCursorPos")
 	pSetTimer           = user32.NewProc("SetTimer")
+	pGetClientRect      = user32.NewProc("GetClientRect")
+	pIsWindowVisible    = user32.NewProc("IsWindowVisible")
 	pKillTimer          = user32.NewProc("KillTimer")
 )
 

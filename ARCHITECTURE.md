@@ -71,6 +71,9 @@ Every pane shows a *provider* (local, SFTP, FTP/FTPS, WebDAV). All copying – l
 ## AD-10 Network policy in one place
 All remote sockets are opened by `internal/netpolicy` (direct, SOCKS5 with remote DNS, HTTP CONNECT; Proxy Lock fail-closed). A test fails the build if a remote package dials around it. Transfers are labelled **Direct** (server-to-server) or **Relayed via this PC**; switching method, or any downgrade from encrypted to plain, requires the user's choice. Native FXP is disclosed as data outside the local proxy.
 
+## AD-11 CLUCKIFY integration is read-only
+CluckingFiles may ask the CLUCKIFY service for its status over the local named pipe (`\\.\pipe\cluckify-svc`, read-only `status` operation, server process checked against the service's PID). It never sends a request that changes CLUCKIFY; binding apps stays in CLUCKIFY where the user approves it. Proxy shortcuts only use loopback addresses and never overwrite a file. Everything is optional and can be turned off.
+
 ## AD-7 Resource use
 
 - No background indexing. Folder watching (`ReadDirectoryChangesW`) only for the folders shown.

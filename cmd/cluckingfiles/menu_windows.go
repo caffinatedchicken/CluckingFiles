@@ -69,6 +69,8 @@ const (
 	cmdAppearance
 	cmdToolbar
 	cmdKeys
+	cmdClLamp
+	cmdProxy
 	cmdDocs
 	cmdAbout
 )
@@ -124,7 +126,7 @@ func buildMenu(h HWND) {
 	add("mb.view", []menuEntry{
 		{cmdSortName, "m.sortname", true}, {cmdSortExt, "m.sortext", true}, {cmdSortSize, "m.sortsize", true},
 		{cmdSortDate, "m.sortdate", true}, {cmdSortDesc, "m.sortdesc", true}, {0, "-", false},
-		{cmdHidden, "m.hidden", true}, {cmdFilter, "m.filter", true}, {cmdRefresh, "m.refresh", true},
+		{cmdHidden, "m.hidden", true}, {cmdClLamp, "m.cllamp", true}, {cmdFilter, "m.filter", true}, {cmdRefresh, "m.refresh", true},
 	})
 	add("mb.nav", []menuEntry{
 		{cmdBack, "m.back", true}, {cmdForward, "m.forward", true}, {cmdParent, "m.parent", true},
@@ -140,7 +142,7 @@ func buildMenu(h HWND) {
 		{cmdArchive, "m.archive", false}, {0, "-", false}, {cmdHash, "m.hash", true}, {cmdVerify, "m.verify", true},
 		{0, "-", false}, {cmdTerminal, "m.terminal", true},
 	})
-	add("mb.net", []menuEntry{{cmdNetwork, "m.network", false}})
+	add("mb.net", []menuEntry{{cmdProxy, "m.proxy", true}, {0, "-", false}, {cmdNetwork, "m.network", false}})
 	add("mb.config", []menuEntry{
 		{cmdSettings, "m.settings", false}, {cmdAppearance, "m.appearance", false},
 		{cmdToolbar, "m.toolbar", false}, {cmdKeys, "m.keys", false},
@@ -166,6 +168,7 @@ func updateMenuChecks() {
 	}
 	check(cmdSortDesc, cfg.SortDesc)
 	check(cmdHidden, !cfg.HideHidden)
+	check(cmdClLamp, !cfg.HideCluckify)
 	pDrawMenuBar.Call(mainWnd)
 }
 
@@ -271,6 +274,22 @@ func runCommand(id int) {
 		}
 	case cmdFilter:
 		showFilter(p)
+	case cmdClLamp:
+		cfg.HideCluckify = !cfg.HideCluckify
+		updateMenuChecks()
+		saveState()
+		if cfg.HideCluckify {
+			showLamp(clLast)
+		} else {
+			go func() {
+				select {
+				case clResult <- queryCluckify():
+				default:
+				}
+			}()
+		}
+	case cmdProxy:
+		startViaProxy(p)
 	case cmdRefresh:
 		refresh(p)
 	case cmdBack:

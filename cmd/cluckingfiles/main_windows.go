@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"syscall"
@@ -311,6 +312,9 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		if wp == copyTimer {
 			copyTick()
 		}
+		if wp == clTimer {
+			cluckifyTick()
+		}
 		return 0
 	case wmClose:
 		saveState()
@@ -373,6 +377,7 @@ func create(h HWND) {
 	hintLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis|0x2, 0, 301) // SS_RIGHT
 	setText(hintLbl, tr("hint"))
 	pShowWindow.Call(hintLbl, 0) // the F-key bar replaces the key hint
+	startCluckifyLamp(h)
 
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -407,7 +412,14 @@ func layout(w, h int) {
 	}
 	fy := gap + tabH + lblH + listH + gap
 	layoutFKeyBar(gap, fy, w-2*gap, fkH)
-	move(statusLbl, gap, h-stH-gap/2, w-2*gap, stH)
+	clW := 0
+	if clLbl != 0 {
+		if v, _, _ := pIsWindowVisible.Call(clLbl); v != 0 {
+			clW = scale(340)
+		}
+		move(clLbl, w-gap-clW, h-stH-gap/2, clW, stH)
+	}
+	move(statusLbl, gap, h-stH-gap/2, w-2*gap-clW, stH)
 }
 
 func onNotify(hdr *NMHDR, lp uintptr) uintptr {
@@ -817,6 +829,11 @@ func contextMenu(i int) {
 	add(6, "menu.rename", hasItem)
 	add(7, "menu.newfolder", p.path != "")
 	add(9, "menu.hash", hasItem)
+	isExe := false
+	if f := focused(p.list); hasItem && f >= 0 && f < len(p.entries) {
+		isExe = strings.EqualFold(filepath.Ext(p.entries[f].Name), ".exe")
+	}
+	add(10, "m.proxy", isExe)
 	add(8, "menu.props", false)
 	var pt POINT
 	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -834,6 +851,8 @@ func contextMenu(i int) {
 		deleteItems(p)
 	case 9:
 		hashItems(p)
+	case 10:
+		startViaProxy(p)
 	case 6:
 		renameItem(p)
 	case 7:

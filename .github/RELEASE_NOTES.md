@@ -1,9 +1,15 @@
-**CluckingFiles 0.1.0-alpha.19 – Classic Commander UI, stage 1**
+**CluckingFiles 0.1.0-alpha.20 – CLUCKIFY integration**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.20 – CLUCKIFY integration (optional)
+- **Status lamp** at the right of the status line: `🐔 CLUCKIFY: aktiv · 2 bundet · 1 blokeret`, plus `⚠ … kræver opmærksomhed` when an app's identity changed or rules are missing; `stoppet` / `svarer ikke`. Nothing is shown when CLUCKIFY is not installed. Updated every minute. View → *Vis CLUCKIFY-status* turns it off.
+- How: CluckingFiles asks the CLUCKIFY service for its status over the local pipe with the **read-only** `status` request, after checking that the pipe belongs to the service process. It never sends anything that changes CLUCKIFY. No network code.
+- **Start via CLUCKIFY proxy** (right-click an .exe, or Network menu): makes a Desktop shortcut that starts the app with its own proxy flags – Chrome/Edge/Brave/Vivaldi/Opera and known Electron apps `--proxy-server=socks5://127.0.0.1:PORT --force-webrtc-ip-handling-policy=disable_non_proxied_udp`; Discord through its `Update.exe`. Only proxy addresses on this PC are accepted. Firefox gets an explanation instead (no start flag). Unknown programs only after a warning. Never overwrites a shortcut.
+- Afterwards it says honestly whether **CLUCKIFY already locks that program to the same port** (✅), to another port (⚠), or not at all (⚠ – then the flag is only a request, not a guarantee).
 
 ### New in alpha.19 – Classic Commander UI, stage 1
 - **Menu bar:** File, Edit, View, Navigation, Tabs, Tools, Network, Configuration, Help. Everything that works is there with its key; what does not exist yet is **greyed out and marked "(coming)"** (multi-rename, lock/rename tab, compare, synchronize, archive, network, configuration).

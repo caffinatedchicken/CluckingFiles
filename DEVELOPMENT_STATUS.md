@@ -1,5 +1,11 @@
 # Development status
 
+## 0.1.0-alpha.20 – CLUCKIFY integration (2026-12-22)
+- Owner's choice: status lamp, start via proxy, network via CLUCKIFY (the last belongs to M5 – noted in docs/TRANSFER_PLAN.md already: per-profile CLUCKIFY routes).
+- `internal/bawk`: app classification (Chromium, Electron, Discord via Squirrel `Update.exe`, Firefox, unknown), loopback-only endpoint parsing, shortcut building, parsing of CLUCKIFY's status answer (pipe protocol v1 fields) with summary and per-exe binding lookup – tests incl. Windows paths on any OS.
+- GUI: lamp via SCM (`CluckifyService`) + pipe `status` request with server-PID check and 20 s hard deadline, on a worker goroutine, polled every 60 s through a 1 s UI timer; hidden when not installed; View toggle saved. Proxy shortcut via COM IShellLinkW/IPersistFile on the Desktop (SHGetKnownFolderPath), free name, honest result text comparing with CLUCKIFY's binding (AD-11).
+- **Not verified on Windows yet.** Checklist docs/CLUCKIFY_TEST.md.
+
 ## 0.1.0-alpha.19 – Classic Commander UI, stage 1 (2026-12-22)
 - Owner's brief "Classic Commander UI" (menu bar, toolbar, dual-pane workspace, F-key bar, design principles), implemented incrementally. **Stage 1:** native menu bar (9 menus, every item routed through `runCommand`, unfinished items greyed with "(coming)"), clickable F-key bar (F3–F10), F3 view (shell open, programs refused), F4 Notepad, F9 terminal (wt.exe or cmd.exe, working dir = pane), F10 exit via WM_CLOSE (save + safe cancel), Ctrl+A / Num− / Num*, Alt+Enter properties (ShellExecuteEx "properties"), Alt+F1/F2 drive menu, Ctrl+\\ root, column-click and menu sorting (`listing.SortBy`: name/type/size/date, folders first, natural tie-break, reverse; tested), hide-hidden toggle, free space via GetDiskFreeSpaceExW, About; sort and hidden saved in settings. All WM_SYSKEYDOWN now pass through handleKey; unhandled Alt keys go on to Windows (menu mnemonics, Alt+F4). Key-hint label replaced by the F-key bar; status line full width (fixes the empty status line in a narrow window).
 - In the search-results view the file-changing commands from menus are blocked too.

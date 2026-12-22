@@ -30,6 +30,8 @@ type Settings struct {
 	HideHidden bool `json:"hide_hidden,omitempty"`
 	SortKey    int  `json:"sort_key,omitempty"`
 	SortDesc   bool `json:"sort_desc,omitempty"`
+	// integration
+	HideCluckify bool `json:"hide_cluckify,omitempty"`
 }
 
 const FileName = "CluckingFiles.settings.json"

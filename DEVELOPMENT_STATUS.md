@@ -3,7 +3,8 @@
 ## 0.1.0-alpha.15 – M2: tabs, history, bookmarks (2026-12-22)
 - `internal/settings`: tabs per pane (path + selected item + active tab), bookmarks (case-insensitive no duplicates), per-tab history (50 steps, browser-style forward clearing). File next to the exe when writable, else `%APPDATA%\CluckingFiles`; saved via temp file + replace; damaged file kept as `.broken-<time>` and reported. Tests: round trip with æøå, broken file not trusted and not touched by Load, active index clamp, history.
 - GUI: SysTabControl32 above each pane (`TCS_FOCUSNEVER`, click switches), Ctrl+T / Ctrl+W / Ctrl+Tab / Ctrl+Shift+Tab, Alt+←/→ (WM_SYSKEYDOWN passed through for the arrows), Ctrl+D bookmark menu (numbered, add, remove submenu), missing folders open the nearest existing parent with a message; state saved on bookmark change, tab open/close and window close.
-- **Tested:** settings package on Linux; Windows CI below. GUI: checklist docs/M2_TABS_TEST.md. **Not verified on Windows yet.**
+- **Tested:** settings package on Linux; Windows CI below. GUI: checklist docs/M2_TABS_TEST.md.
+- **Partly verified on Windows (owner, 17:26):** ten tabs in the left pane with folder names (`C:`, `lodhf`, `Cftest`, `wer124` …), right pane on D:, Ctrl+D → add gave "Bogmærke tilføjet: C:\\" (checklist 1, 2, 6). Not yet reported: switching keys, history, remove, restart (9), missing folder (10).
 
 ## 0.1.0-alpha.14 – M2: checksums (2026-12-22)
 - `ops.HashFile` (SHA-256/SHA-1/MD5 in one pass, links and folders refused, cancel, progress), `ops.ParseSumFile` (GNU `hash  name` / `hash *name`, BSD `ALGO (name) = hash`, hash-only; BOM, comments; unknown lines counted, never guessed; algorithm from hex length), `ops.VerifySumFile` (relative to the checksum file's folder; absolute or `..` names skipped and reported), `ops.WriteSumFile` (`O_EXCL`, never overwrites).

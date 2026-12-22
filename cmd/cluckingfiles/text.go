@@ -148,7 +148,7 @@ var texts = map[string][2]string{ // [en, da]
 	"filter.status":     {"Filter “%s”: %d of %d", "Filter “%s”: %d af %d"},
 	"search.title":      {"Search", "Søg"},
 	"search.prompt":     {"Search in %s and all sub-folders:", "Søg i %s og alle undermapper:"},
-	"search.syntax":     {"Examples:  *.epub wicca  ·  >100MB <2GB  ·  after:2026-01-01 before:2026-06-01  ·  text:\"some words\"", "Eksempler:  *.epub wicca  ·  >100MB <2GB  ·  efter:2026-01-01 før:2026-06-01  ·  tekst:\"nogle ord\""},
+	"search.syntax":     {"All words must match:  *.epub wicca  ·  ; = or:  *.epub;*.pdf  ·  >100MB <2GB  ·  after:2026-01-01  ·  text:\"some words\"", "Alle ord skal passe:  *.epub wicca  ·  ; = eller:  *.epub;*.pdf  ·  >100MB <2GB  ·  efter:2026-01-01  ·  tekst:\"nogle ord\""},
 	"search.bad":        {"The search could not be understood:", "Søgningen kunne ikke forstås:"},
 	"search.progress":   {"Searching … %d found · %d files looked at · %s · Esc stops and shows what was found", "Søger … %d fundet · %d filer set · %s · Esc stopper og viser det fundne"},
 	"search.done":       {"Search done: %d found (%d files, %d folders looked at)", "Søgning færdig: %d fundet (%d filer, %d mapper set)"},

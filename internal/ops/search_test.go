@@ -15,7 +15,7 @@ func TestParseQuery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Name != "*.mp4;wicca" || c.MinSize != 100<<20 || c.MaxSize != 2<<30 || c.Text != "Hekate rite" {
+	if len(c.Names) != 2 || c.Names[0] != "*.mp4" || c.Names[1] != "wicca" || c.MinSize != 100<<20 || c.MaxSize != 2<<30 || c.Text != "Hekate rite" {
 		t.Fatalf("%+v", c)
 	}
 	if c.After.Format("2006-01-02") != "2026-01-01" || c.Before.Format("2006-01-02") != "2026-06-01" {
@@ -60,6 +60,15 @@ func TestSearch(t *testing.T) {
 	d := searchTree(t)
 	if r := run(t, d, "wicca"); len(r) != 2 { // the epub and the folder
 		t.Fatalf("name: %+v", r)
+	}
+	if r := run(t, d, "*.epub, wicca"); len(r) != 1 { // AND, trailing comma ignored
+		t.Fatalf("and: %+v", r)
+	}
+	if r := run(t, d, "*.epub;*.txt wicca"); len(r) != 1 { // notes.txt has no "wicca" in its name
+		t.Fatalf("or inside a term: %+v", r)
+	}
+	if r := run(t, d, "*.epub;*.txt"); len(r) != 3 {
+		t.Fatalf("or: %+v", r)
 	}
 	if r := run(t, d, "*.epub >1KB"); len(r) != 1 {
 		t.Fatalf("size: %+v", r)

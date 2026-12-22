@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.18 – search words are AND (2026-12-22)
+- **Owner test of alpha.17 (17:52):** `*.epub, wicca` in D:\epubz → 8 results, label and status correct; but the comma became part of `*.epub,` and words were OR, so only `wicca` matched – right result by luck. **Change:** name terms are AND, `;` inside a term is OR, trailing commas ignored (tests: `*.epub, wicca`, `*.epub;*.txt wicca`, `*.epub;*.txt`). Search view, Enter/Backspace verified by the screenshot.
+
 ## 0.1.0-alpha.17 – M2: search (2026-12-22)
 - `ops.ParseQuery` (names as filter alternatives, `>`/`<` sizes with units, `efter:/før:/after:/before:` dates in 2026-12-22, 22-12-2026, 22.12.2026, `tekst:/text:` with quotes; errors for anything unclear), `ops.Search` (WalkDir, links/junctions never followed and not listed, unreadable counted, folders match by name only when no size/text criteria, content streamed in 1 MiB chunks with overlap, case-insensitive UTF-8/ASCII – UTF-16 text files are **not** searched yet, max 5000 results, cancel).
 - GUI: Alt+F7 (WM_SYSKEYDOWN passed through), one-line query box with examples in the status line, background job with live count, results view in the pane (🔍 label), Enter → folder with the item selected, Backspace → back, F2/F5/F6/F7/F8/Del/Ctrl+C/X/V blocked in the results view with an explanation (names there are relative paths), Ctrl+F and Ctrl+H allowed.

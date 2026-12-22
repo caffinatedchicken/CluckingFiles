@@ -18,9 +18,9 @@ import (
 
 // Criteria for a search. Zero values mean "any".
 type Criteria struct {
-	Name          string // quick-filter syntax (contains, * ?, ; for alternatives)
-	MinSize       int64  // -1 = none
-	MaxSize       int64  // -1 = none
+	Names         []string // every term must match (AND); inside a term ";" means OR
+	MinSize       int64    // -1 = none
+	MaxSize       int64    // -1 = none
 	After, Before time.Time
 	Text          string // file content contains (UTF-8/ASCII, case-insensitive)
 }
@@ -29,11 +29,12 @@ type Criteria struct {
 //
 //	*.mp4 >100MB <2GB efter:2026-01-01 før:2026-06-01 tekst:"some words"
 //
-// English keys work too (after:, before:, text:). Bare words are name
-// filters; several are alternatives. Sizes use B, KB, MB, GB, TB (1024).
+// English keys work too (after:, before:, text:). Bare words are name terms
+// that must all match (AND); inside one term ";" gives alternatives (OR),
+// e.g. "*.epub;*.pdf wicca". A trailing comma is ignored. Sizes use B, KB,
+// MB, GB, TB (1024).
 func ParseQuery(q string) (Criteria, error) {
 	c := Criteria{MinSize: -1, MaxSize: -1}
-	var names []string
 	for _, tok := range tokens(q) {
 		low := strings.ToLower(tok)
 		switch {
@@ -67,10 +68,11 @@ func ParseQuery(q string) (Criteria, error) {
 				return c, errors.New("tekst: needs some text")
 			}
 		default:
-			names = append(names, tok)
+			if t := strings.TrimRight(tok, ","); t != "" {
+				c.Names = append(c.Names, t)
+			}
 		}
 	}
-	c.Name = strings.Join(names, ";")
 	return c, nil
 }
 
@@ -181,7 +183,7 @@ func Search(ctx context.Context, root string, c Criteria, found func(Result), pr
 			if prog != nil {
 				prog.Current.Store(rel)
 			}
-			if c.Text == "" && c.MinSize < 0 && c.MaxSize < 0 && listing.Match(d.Name(), c.Name) && c.Name != "" && dateOK(d, c) {
+			if c.Text == "" && c.MinSize < 0 && c.MaxSize < 0 && len(c.Names) > 0 && nameOK(d.Name(), c) && dateOK(d, c) {
 				n++
 				found(Result{Rel: rel, Dir: true, Size: -1, Mod: modOf(d)})
 			}
@@ -190,7 +192,7 @@ func Search(ctx context.Context, root string, c Criteria, found func(Result), pr
 			if prog != nil {
 				prog.Files.Add(1)
 			}
-			if !listing.Match(d.Name(), c.Name) {
+			if !nameOK(d.Name(), c) {
 				return nil
 			}
 			fi, err := d.Info()
@@ -281,4 +283,14 @@ func contains(ctx context.Context, path string, needle []byte) (bool, error) {
 			return false, rerr
 		}
 	}
+}
+
+// nameOK: every name term matches.
+func nameOK(name string, c Criteria) bool {
+	for _, t := range c.Names {
+		if !listing.Match(name, t) {
+			return false
+		}
+	}
+	return true
 }

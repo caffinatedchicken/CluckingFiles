@@ -1,13 +1,16 @@
-**CluckingFiles 0.1.0-alpha.17 – search**
+**CluckingFiles 0.1.0-alpha.18 – search**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
 
+### Changed in alpha.18 (found by the owner)
+- In a search, **all words must match** (`*.epub wicca` = epub files with "wicca" in the name). Inside one word `;` means *or* (`*.epub;*.pdf wicca`). A trailing comma is ignored (`*.epub, wicca` works). Before, words meant *or*, so `*.epub, wicca` only matched by luck.
+
 ### New in alpha.17 – search (Alt+F7)
 - **Alt+F7** searches the current folder and all sub-folders with one line:
-  - name: `*.epub`, `wicca`, `*.jpg;*.png` (same rules as the quick filter)
+  - name: `*.epub wicca` (all words must match), `*.jpg;*.png` (`;` = or)
   - size: `>100MB`, `<2GB` (B, KB, MB, GB, TB)
   - date: `efter:2026-01-01`, `før:2026-06-01` (or `after:` / `before:`)
   - content: `tekst:"some words"` (or `text:`), case-insensitive, UTF-8/ASCII

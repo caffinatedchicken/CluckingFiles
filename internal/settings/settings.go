@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/caffinatedchicken/CluckingFiles/internal/servers"
 )
@@ -21,6 +22,9 @@ type Tab struct {
 type Pane struct {
 	Tabs   []Tab `json:"tabs"`
 	Active int   `json:"active"`
+	// DriveLast remembers the last folder per drive ("C:" -> "C:\\Tools"), so
+	// switching back to a drive returns to where you were.
+	DriveLast map[string]string `json:"driveLast,omitempty"`
 }
 
 // Settings is the whole file.
@@ -186,4 +190,13 @@ func (h *History) Forward(cur string) (string, bool) {
 	h.fwd = h.fwd[:len(h.fwd)-1]
 	h.back = append(h.back, cur)
 	return p, true
+}
+
+// DriveKey is the map key for a path's drive: "C:" (upper case), or the
+// \\server\share part of a network path; "" when there is none.
+func DriveKey(path string) string {
+	if len(path) >= 2 && path[1] == ':' && (path[0]|0x20) >= 'a' && (path[0]|0x20) <= 'z' {
+		return strings.ToUpper(path[:2])
+	}
+	return strings.ToUpper(filepath.VolumeName(path)) // network paths (Windows)
 }

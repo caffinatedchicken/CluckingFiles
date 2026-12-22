@@ -80,3 +80,19 @@ func TestHistory(t *testing.T) {
 		t.Fatal("history not capped")
 	}
 }
+
+func TestDriveKeyAndDriveLast(t *testing.T) {
+	if DriveKey(`c:\Tools\Pain`) != "C:" || DriveKey("relative") != "" {
+		t.Fatal(DriveKey(`c:\Tools`))
+	}
+	d := t.TempDir()
+	var s Settings
+	s.Panes[0].DriveLast = map[string]string{"C:": `C:\Tools`, "D:": `D:\Music`}
+	if err := Save(d, s); err != nil {
+		t.Fatal(err)
+	}
+	r, err := Load(d)
+	if err != nil || r.Panes[0].DriveLast["D:"] != `D:\Music` {
+		t.Fatalf("%+v %v", r.Panes[0], err)
+	}
+}

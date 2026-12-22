@@ -1,9 +1,13 @@
-**CluckingFiles 0.1.0-alpha.26 – Compare fixes**
+**CluckingFiles 0.1.0-alpha.27 – Quick drive switch**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.27 – quick drive switch
+- **Click the path above a pane** (or Alt+F1 / Alt+F2) → the drive menu. No more going all the way up to change drive.
+- Each pane **remembers the last folder per drive**: switching back to C: returns to where you were on C:; the menu shows that folder next to each drive. Choosing the drive you are already on goes to its root. If the remembered folder is gone, it falls back to the drive's root. Remembered between runs.
 
 ### New in alpha.26
 - Compare folders no longer says "the folders look the same" when the only thing in common is a sub-folder it did not open – it now says so and suggests going into it. The box title no longer shows the key hint.

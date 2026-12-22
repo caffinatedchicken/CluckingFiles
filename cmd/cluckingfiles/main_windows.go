@@ -33,6 +33,7 @@ type pane struct {
 	search      *searchState // non-nil while the pane shows search results
 	path        string       // "" = drive list
 	entries     []listing.Entry
+	driveLast   map[string]string // last folder per drive (see settings.DriveKey)
 }
 
 var (
@@ -321,6 +322,16 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 			return br
 		}
 	case wmCommand:
+		if wp>>16 == 0 && lp != 0 { // STN_CLICKED on a path label → drive menu
+			for k, q := range panes {
+				if q != nil && HWND(lp) == q.label && !job.running {
+					setActive(k)
+					driveMenu(q)
+					focusActive()
+					return 0
+				}
+			}
+		}
 		if (lp == 0) && themeCommand(int(wp&0xFFFF)) {
 			return 0
 		}
@@ -390,7 +401,7 @@ func create(h HWND) {
 	for i := range panes {
 		p := &pane{}
 		p.tabCtl = child(h, "SysTabControl32", tcsFocusNever, 0, 400+i)
-		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis, 0, 100+i)
+		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis|0x100, 0, 100+i) // SS_NOTIFY: click = drive menu
 		p.filterEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 600+i)
 		pShowWindow.Call(p.filterEd, 0)
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)

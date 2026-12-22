@@ -2,8 +2,11 @@ package main
 
 import (
 	"fmt"
+	"github.com/caffinatedchicken/CluckingFiles/internal/settings"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -495,14 +498,33 @@ func driveMenu(p *pane) {
 	}
 	defer pDestroyMenu.Call(menu)
 	ds := listing.Drives()
+	cur := settings.DriveKey(p.path)
 	for i, d := range ds {
-		pAppendMenuW.Call(menu, mfString, uintptr(100+i), uintptr(unsafe.Pointer(u16("&"+d.Name))))
+		label := "&" + d.Name
+		if last := p.driveLast[settings.DriveKey(d.Name)]; last != "" && !strings.EqualFold(last, d.Name) {
+			label += "\t" + last
+		}
+		flags := uintptr(mfString)
+		if cur != "" && settings.DriveKey(d.Name) == cur {
+			flags |= 0x8 // MF_CHECKED: the drive you are on
+		}
+		pAppendMenuW.Call(menu, flags, uintptr(100+i), uintptr(unsafe.Pointer(u16(label))))
 	}
 	var r [4]int32
 	pGetWindowRect.Call(p.list, uintptr(unsafe.Pointer(&r)))
 	cmd, _, _ := pTrackPopupMenu.Call(menu, tpmReturnCmd|tpmRightButton, uintptr(r[0]+int32(scale(10))), uintptr(r[1]), 0, mainWnd, 0)
 	if cmd >= 100 && int(cmd-100) < len(ds) {
-		navigate(p, ds[cmd-100].Name, "")
+		root := ds[cmd-100].Name
+		k := settings.DriveKey(root)
+		target := root
+		// Another drive: back to where you were on it. The drive you are
+		// already on: to its root (as in classic commanders).
+		if last := p.driveLast[k]; last != "" && k != cur {
+			if st, err := os.Stat(last); err == nil && st.IsDir() {
+				target = last
+			}
+		}
+		navigate(p, target, "")
 	}
 }
 

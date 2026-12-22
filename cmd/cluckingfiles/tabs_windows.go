@@ -80,6 +80,14 @@ func tabSetLabel(p *pane, idx int, label string) {
 // afterNav is called by navigate when a pane shows a folder: it records
 // history and keeps the tab's path and label up to date.
 func afterNav(p *pane, old string) {
+	if p.path != "" && p.search == nil {
+		if k := settings.DriveKey(p.path); k != "" {
+			if p.driveLast == nil {
+				p.driveLast = map[string]string{}
+			}
+			p.driveLast[k] = p.path
+		}
+	}
 	if len(p.tabs) == 0 {
 		return
 	}
@@ -268,6 +276,10 @@ func loadState(defaults [2]string) {
 	}
 	for i, p := range panes {
 		ps := cfg.Panes[i]
+		p.driveLast = map[string]string{}
+		for k, v := range ps.DriveLast {
+			p.driveLast[k] = v
+		}
 		if len(ps.Tabs) == 0 {
 			ps = settings.Pane{Tabs: []settings.Tab{{Path: defaults[i]}}}
 		}
@@ -291,6 +303,7 @@ func saveState() {
 			ps.Tabs = append(ps.Tabs, settings.Tab{Path: t.path, Sel: t.sel})
 		}
 		ps.Active = p.cur
+		ps.DriveLast = p.driveLast
 		cfg.Panes[i] = ps
 	}
 	if err := settings.Save(cfgDir, cfg); err != nil {

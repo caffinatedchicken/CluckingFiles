@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.27 – quick drive switch (2026-12-22)
+- Owner wish: changing drive meant going all the way up. Path label is now clickable (SS_NOTIFY → STN_CLICKED) and opens the drive menu; per-pane `driveLast` map (settings.Pane.DriveLast, key = settings.DriveKey) recorded in afterNav, shown in the menu, used when switching; current drive checked, choosing it again = root; missing folder → root. Test for DriveKey and persistence. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.26 – compare fixes (2026-12-22)
 - Owner tested alpha.25 on Windows: album on D: vs a copy in C:\Tools – "9 same, 2 only right" selected the two missing tracks, F5 copied them, compare again → "11 same, looks the same". **Compare verified on Windows.**
 - Found by the owner's screenshots: parent folders with only a shared sub-folder were reported as "look the same" (0 files compared) – now an honest message; the key hint is removed from the box title.

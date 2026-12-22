@@ -1,5 +1,8 @@
 # Development status
 
+## CLUCKLINK Stage A (2026-12-22)
+- Owner brief received. Both repositories inspected; findings and a read-only CLUCKLINK v1 pipe proposal in docs/CLUCKLINK.md. No code. Key finding: Windows ssh.exe cannot use a proxy, so binding it in CLUCKIFY blocks it.
+
 ## 0.1.0-alpha.22 – skins, language, network overview (2026-12-22)
 - `internal/theme`: presets, `FromBase` (shades of one colour with contrast repair), WCAG luminance/contrast, COLORREF – tests incl. a 4096-colour sweep.
 - GUI: Udseende/Sprog submenus in Konfiguration; WM_CTLCOLOR* painting, ListView colours, DarkMode_Explorer/ItemsView theme names for dark skins, DWM caption colour (Win11), ChooseColor for "Egen farve…". Settings: theme, theme_base, lang.

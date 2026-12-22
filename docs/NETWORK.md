@@ -13,6 +13,8 @@ CLUCKIFY saw no connections at all.
 | `CluckingFiles.exe` | local pipe | `\\.\pipe\cluckify-svc` | – | Read-only CLUCKIFY status for the lamp. A named pipe on this PC, not a network port. |
 | `C:\Windows\System32\OpenSSH\ssh.exe` | outgoing TCP | your own servers (SSH bookmarks) | 22, or the port you saved | Shift+F9 starts **Windows' own** ssh.exe. It is its own program, so it needs its own CLUCKIFY rule – a lock on CluckingFiles.exe does not cover it, and does not stop it. |
 
+Note: do **not** *bind* ssh.exe to a CLUCKIFY endpoint – ssh.exe cannot speak SOCKS5/HTTP CONNECT, so a binding blocks it instead of proxying it (docs/CLUCKLINK.md §2.3).
+
 Tip for CLUCKIFY: allow `ssh.exe` only to the two Kimsufi addresses on the
 SSH port, and keep CluckingFiles.exe strictly locked (it needs nothing).
 

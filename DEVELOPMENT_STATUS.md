@@ -1,7 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.34 – toolbar (2026-12-23)
+- Owner-drawn BUTTONs (BS_OWNERDRAW, no tab stop) with BAWK Glyphs tinted for the skin (Window background), pressed state, tooltips (tooltips_class32, TTF_IDISHWND|TTF_SUBCLASS). Commands: existing ones only. Toggle Vis → Værktøjslinje (settings hide_toolbar). Icons rebuilt with the list glyphs on skin/DPI change. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.33 – go to path, Ctrl+L (2026-12-23)
-- Per-pane path EDIT over the label (like the filter box); Enter → os.Stat → folder: navigate; file: its folder with the file selected; error → plain message, field stays. Quotes trimmed, "C:" → "C:\\", %VAR% expanded by a small own function (not os.ExpandEnv, which would eat "$" in names like $Recycle.Bin). Esc restores the label. **Not verified on Windows yet.**
+- Per-pane path EDIT over the label (like the filter box); Enter → os.Stat → folder: navigate; file: its folder with the file selected; error → plain message, field stays. Quotes trimmed, "C:" → "C:\\", %VAR% expanded by a small own function (not os.ExpandEnv, which would eat "$" in names like $Recycle.Bin). Esc restores the label. **Verified on Windows by the owner (2026-12-23): "Ctrl+L virker".**
 
 ## 0.1.0-alpha.32 – pane footers (2026-12-23)
 - Per-pane STATIC footer under each list (muted skin colour): counts and total size, selected count/size (LVM_GETNEXTITEM, ".." skipped, folders counted separately), free space of that pane's drive. Updated with the status line and on selection changes in either pane. Free space moved from the status line to the footers. **Not verified on Windows yet.**

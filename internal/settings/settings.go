@@ -42,6 +42,7 @@ type Settings struct {
 	Lang      string `json:"lang,omitempty"`       // "" = follow Windows, "da", "en"
 	// integration
 	HideCluckify bool `json:"hide_cluckify,omitempty"`
+	HideToolbar  bool `json:"hide_toolbar,omitempty"`
 	// SSH bookmarks (no passwords, ever)
 	Servers []servers.Server `json:"servers,omitempty"`
 }

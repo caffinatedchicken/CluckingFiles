@@ -328,7 +328,7 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 			return 1
 		}
 	case wmDrawItem:
-		if drawMenuItem((*DRAWITEMSTRUCT)(unsafe.Pointer(lp))) {
+		if drawMenuItem((*DRAWITEMSTRUCT)(unsafe.Pointer(lp))) || drawToolButton((*DRAWITEMSTRUCT)(unsafe.Pointer(lp))) {
 			return 1
 		}
 	case wmMenuChar:
@@ -435,6 +435,7 @@ func create(h HWND) {
 	}
 	buildMenu(h)
 	createFKeyBar(h)
+	createToolbar(h)
 	statusLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis, 0, 300)
 	hintLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis|0x2, 0, 301) // SS_RIGHT
 	setText(hintLbl, tr("hint"))
@@ -464,18 +465,21 @@ func addColumn(list HWND, i int, title string, width int, right bool) {
 func layout(w, h int) {
 	gap, lblH, stH, tabH, fkH, ftH := scale(6), scale(24), scale(24), scale(26), scale(26), scale(20)
 	half := (w - 3*gap) / 2
-	listH := h - tabH - lblH - stH - fkH - ftH - 4*gap
+	tbH := toolbarHeight()
+	layoutToolbar(gap, gap/2)
+	top := gap + tbH
+	listH := h - tbH - tabH - lblH - stH - fkH - ftH - 4*gap
 	for i, p := range panes {
 		x := gap + i*(half+gap)
-		move(p.tabCtl, x, gap, half, tabH)
-		move(p.label, x, gap+tabH, half, lblH)
-		move(p.filterEd, x, gap+tabH, half, lblH)
-		move(p.pathEd, x, gap+tabH, half, lblH)
-		move(p.list, x, gap+tabH+lblH, half, listH)
-		move(p.footer, x+scale(4), gap+tabH+lblH+listH, half-scale(8), ftH)
+		move(p.tabCtl, x, top, half, tabH)
+		move(p.label, x, top+tabH, half, lblH)
+		move(p.filterEd, x, top+tabH, half, lblH)
+		move(p.pathEd, x, top+tabH, half, lblH)
+		move(p.list, x, top+tabH+lblH, half, listH)
+		move(p.footer, x+scale(4), top+tabH+lblH+listH, half-scale(8), ftH)
 		fitColumns(p)
 	}
-	fy := gap + tabH + lblH + listH + ftH + gap
+	fy := top + tabH + lblH + listH + ftH + gap
 	layoutFKeyBar(gap, fy, w-2*gap, fkH)
 	clW := 0
 	if clLbl != 0 {

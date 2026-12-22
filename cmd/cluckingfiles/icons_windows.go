@@ -113,4 +113,5 @@ func applyIcons() {
 		pImageListDestroy.Call(imageList)
 	}
 	imageList = il
+	toolbarIcons()
 }

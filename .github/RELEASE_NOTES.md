@@ -1,9 +1,13 @@
-**CluckingFiles 0.1.0-alpha.33 – Go to path (Ctrl+L)**
+**CluckingFiles 0.1.0-alpha.34 – Toolbar**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.34 – toolbar with BAWK Glyphs
+- A row of flat buttons under the menu: refresh · new folder, copy, move, delete · search, compare, bookmarks · terminal, SSH servers. Each has a tooltip with its key. They only run the same commands as the menus.
+- Follows the skin and the screen scaling. Turn it off/on under **Vis → Værktøjslinje** (remembered). The keyboard stays in the lists – the buttons never take Tab focus.
 
 ### New in alpha.33 – type or paste a path
 - **Ctrl+L** turns the path above the pane into a text field: type or paste a path, **Enter** goes there, **Esc** cancels.

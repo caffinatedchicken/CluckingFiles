@@ -73,6 +73,7 @@ const (
 	cmdToolbar
 	cmdKeys
 	cmdClLamp
+	cmdToolbarShow
 	cmdProxy
 	cmdSSH
 	cmdDocs
@@ -134,7 +135,7 @@ func buildMenu(h HWND) {
 	add("mb.view", []menuEntry{
 		{cmdSortName, "m.sortname", true}, {cmdSortExt, "m.sortext", true}, {cmdSortSize, "m.sortsize", true},
 		{cmdSortDate, "m.sortdate", true}, {cmdSortDesc, "m.sortdesc", true}, {0, "-", false},
-		{cmdHidden, "m.hidden", true}, {cmdClLamp, "m.cllamp", true}, {cmdFilter, "m.filter", true}, {cmdRefresh, "m.refresh", true},
+		{cmdHidden, "m.hidden", true}, {cmdToolbarShow, "m.toolbarshow", true}, {cmdClLamp, "m.cllamp", true}, {cmdFilter, "m.filter", true}, {cmdRefresh, "m.refresh", true},
 	})
 	add("mb.nav", []menuEntry{
 		{cmdBack, "m.back", true}, {cmdForward, "m.forward", true}, {cmdParent, "m.parent", true},
@@ -179,6 +180,7 @@ func updateMenuChecks() {
 	check(cmdSortDesc, cfg.SortDesc)
 	check(cmdHidden, !cfg.HideHidden)
 	check(cmdClLamp, !cfg.HideCluckify)
+	check(cmdToolbarShow, !cfg.HideToolbar)
 	themeMenuChecks(check)
 	pDrawMenuBar.Call(mainWnd)
 }
@@ -301,6 +303,12 @@ func runCommand(id int) {
 		}
 	case cmdProxy:
 		startViaProxy(p)
+	case cmdToolbarShow:
+		cfg.HideToolbar = !cfg.HideToolbar
+		showToolbar()
+		saveState()
+		updateMenuChecks()
+		relayout()
 	case cmdCompare:
 		compareFolders()
 	case cmdSSH:

@@ -169,6 +169,9 @@ func ctlColor(msg uint32, hdc uintptr, ctl HWND) (uintptr, bool) {
 	case wmCtlColorStatic, wmCtlColorBtn:
 		col := t.Text
 		for i, p := range panes {
+			if p != nil && ctl == p.footer {
+				col = t.Muted
+			}
 			if p != nil && ctl == p.label {
 				col = t.Muted
 				if i == active {

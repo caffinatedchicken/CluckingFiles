@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.32 – pane footers (2026-12-23)
+- Per-pane STATIC footer under each list (muted skin colour): counts and total size, selected count/size (LVM_GETNEXTITEM, ".." skipped, folders counted separately), free space of that pane's drive. Updated with the status line and on selection changes in either pane. Free space moved from the status line to the footers. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.31 – BAWK Glyphs in the lists (2026-12-23)
 - Owner supplied "BAWK Glyphs / Forged Edition v0.1" (24 glyphs, SVG + PNG 16–64, own artwork, free to use in BAWK projects; SVGs checked: no scripts, no external links). Kept in assets/glyphs-svg; nine PNG glyphs × 4 sizes embedded via internal/icons.
 - `internal/icons`: glyph per entry (kind + extension groups), size per DPI, alpha-weighted average colour, `Readable` (move toward text colour until 3:1 against the surface), `Tint` (alpha kept). Tests: mapping, sizes, every glyph loads at every size and is visible on every preset and on white.

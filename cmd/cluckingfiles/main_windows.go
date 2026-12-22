@@ -35,6 +35,7 @@ type pane struct {
 	path        string       // "" = drive list
 	entries     []listing.Entry
 	driveLast   map[string]string // last folder per drive (see settings.DriveKey)
+	footer      HWND              // per-pane line: counts, selection, free space
 }
 
 var (
@@ -386,7 +387,7 @@ func makeFont() {
 func allControls() []HWND {
 	out := []HWND{statusLbl, hintLbl}
 	for _, p := range panes {
-		out = append(out, p.list, p.label, p.tabCtl, p.filterEd)
+		out = append(out, p.list, p.label, p.tabCtl, p.filterEd, p.footer)
 	}
 	out = append(out, fkeyBtns...)
 	return out
@@ -405,6 +406,7 @@ func create(h HWND) {
 		p.tabCtl = child(h, "SysTabControl32", tcsFocusNever, 0, 400+i)
 		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis|0x100, 0, 100+i) // SS_NOTIFY: click = drive menu
 		p.filterEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 600+i)
+		p.footer = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis, 0, 700+i)
 		pShowWindow.Call(p.filterEd, 0)
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData|0x40, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf|0x4000) // + LVS_EX_LABELTIP: full name on hover when cut off
@@ -443,18 +445,19 @@ func addColumn(list HWND, i int, title string, width int, right bool) {
 }
 
 func layout(w, h int) {
-	gap, lblH, stH, tabH, fkH := scale(6), scale(24), scale(24), scale(26), scale(26)
+	gap, lblH, stH, tabH, fkH, ftH := scale(6), scale(24), scale(24), scale(26), scale(26), scale(20)
 	half := (w - 3*gap) / 2
-	listH := h - tabH - lblH - stH - fkH - 4*gap
+	listH := h - tabH - lblH - stH - fkH - ftH - 4*gap
 	for i, p := range panes {
 		x := gap + i*(half+gap)
 		move(p.tabCtl, x, gap, half, tabH)
 		move(p.label, x, gap+tabH, half, lblH)
 		move(p.filterEd, x, gap+tabH, half, lblH)
 		move(p.list, x, gap+tabH+lblH, half, listH)
+		move(p.footer, x+scale(4), gap+tabH+lblH+listH, half-scale(8), ftH)
 		fitColumns(p)
 	}
-	fy := gap + tabH + lblH + listH + gap
+	fy := gap + tabH + lblH + listH + ftH + gap
 	layoutFKeyBar(gap, fy, w-2*gap, fkH)
 	clW := 0
 	if clLbl != 0 {
@@ -507,6 +510,8 @@ func onNotify(hdr *NMHDR, lp uintptr) uintptr {
 	case lvnItemChanged:
 		if i == active {
 			updateStatus()
+		} else {
+			updateFooter(p)
 		}
 	}
 	return 0
@@ -712,12 +717,7 @@ func updateStatus() {
 	if p.filter != "" {
 		s = fmt.Sprintf(tr("filter.status"), listing.Visible(p.filter), len(p.entries)-countUp(p.entries), len(p.all)-countUp(p.all)) + " · " + s
 	}
-	if f := freeSpace(p.path); f != "" {
-		s += " · " + f
-	}
-	if n := int(send(p.list, lvmGetSelCount, 0, 0)); n > 1 {
-		s += " · " + fmt.Sprintf(tr("status.sel"), n)
-	}
+	updateFooters()
 	if i := focused(p.list); i >= 0 && i < len(p.entries) && p.entries[i].Kind == listing.Link {
 		if t := listing.LinkTarget(listing.Join(p.path, p.entries[i].Name)); t != "" {
 			s += "   " + fmt.Sprintf(tr("linkto"), t)
@@ -1425,4 +1425,53 @@ func fitColumns(p *pane) {
 	pGetClientRect.Call(p.list, uintptr(unsafe.Pointer(&r)))
 	w := int(r[2]) - scale(colSizeW) - scale(colDateW) - scale(colAttrW) - scale(2)
 	send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), w)))
+}
+
+// ---- per-pane footer ----
+
+func updateFooters() {
+	for _, p := range panes {
+		updateFooter(p)
+	}
+}
+
+func updateFooter(p *pane) {
+	if p == nil || p.footer == 0 {
+		return
+	}
+	dirs, files := 0, 0
+	var size int64
+	for _, e := range p.entries {
+		switch {
+		case e.Kind == listing.File:
+			files++
+			size += e.Size
+		case e.Kind != listing.Up:
+			dirs++
+		}
+	}
+	s := fmt.Sprintf(tr("foot.count"), files, listing.FormatSize(size), dirs)
+	n, selSize, selDirs := 0, int64(0), 0
+	for i := int(int32(send(p.list, lvmGetNextItem, ^uintptr(0), 2))); i >= 0 && i < len(p.entries); i = int(int32(send(p.list, lvmGetNextItem, uintptr(i), 2))) {
+		e := p.entries[i]
+		if e.Kind == listing.Up {
+			continue
+		}
+		n++
+		if e.Kind == listing.File {
+			selSize += e.Size
+		} else {
+			selDirs++
+		}
+	}
+	if n > 0 {
+		s += " · " + fmt.Sprintf(tr("foot.sel"), n, listing.FormatSize(selSize))
+		if selDirs > 0 {
+			s += fmt.Sprintf(tr("foot.seldirs"), selDirs)
+		}
+	}
+	if f := freeSpace(p.path); f != "" {
+		s += " · " + f
+	}
+	setText(p.footer, s)
 }

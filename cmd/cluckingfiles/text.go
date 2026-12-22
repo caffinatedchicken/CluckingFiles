@@ -287,6 +287,9 @@ var texts = map[string][2]string{ // [en, da]
 	"cmp.equalButFolders": {"No differences in what was compared – but %d folder(s) exist on both sides and were not opened. Go into them and compare again.", "Ingen forskelle i det, der blev sammenlignet – men %d mappe(r) findes i begge sider og blev ikke åbnet. Gå ind i dem og sammenlign igen."},
 	"cmp.equal":           {"The two folders look the same.", "De to mapper ser ens ud."},
 	"cmp.status":          {"Compare: %d selected left, %d selected right.", "Sammenligning: %d markeret til venstre, %d til højre."},
+	"foot.count":          {"%d files (%s), %d folders", "%d filer (%s), %d mapper"},
+	"foot.sel":            {"selected %d (%s)", "markeret %d (%s)"},
+	"foot.seldirs":        {" incl. %d folders", " heraf %d mapper"},
 	"menu.props":          {"Properties (coming)", "Egenskaber (kommer)"},
 	"err.notfound":        {"%s no longer exists – showing %s", "%s findes ikke længere – viser %s"},
 }

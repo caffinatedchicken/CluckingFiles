@@ -1,9 +1,13 @@
-**CluckingFiles 0.1.0-alpha.32 – Pane footers**
+**CluckingFiles 0.1.0-alpha.33 – Go to path (Ctrl+L)**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.33 – type or paste a path
+- **Ctrl+L** turns the path above the pane into a text field: type or paste a path, **Enter** goes there, **Esc** cancels.
+- A path to a **file** opens its folder with the file selected. Quotes from Explorer's "Copy as path" are removed, `C:` alone means `C:\`, and `%USERPROFILE%`-style variables are expanded. Nothing is ever run.
 
 ### New in alpha.32 – a footer under each pane
 - Each pane shows its own line: files (total size) and folders, **what is selected and how big it is**, and **free space on that pane's drive** – also for the pane you are not in.

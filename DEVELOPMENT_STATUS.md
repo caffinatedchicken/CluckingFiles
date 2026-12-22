@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.33 – go to path, Ctrl+L (2026-12-23)
+- Per-pane path EDIT over the label (like the filter box); Enter → os.Stat → folder: navigate; file: its folder with the file selected; error → plain message, field stays. Quotes trimmed, "C:" → "C:\\", %VAR% expanded by a small own function (not os.ExpandEnv, which would eat "$" in names like $Recycle.Bin). Esc restores the label. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.32 – pane footers (2026-12-23)
 - Per-pane STATIC footer under each list (muted skin colour): counts and total size, selected count/size (LVM_GETNEXTITEM, ".." skipped, folders counted separately), free space of that pane's drive. Updated with the status line and on selection changes in either pane. Free space moved from the status line to the footers. **Not verified on Windows yet.**
 

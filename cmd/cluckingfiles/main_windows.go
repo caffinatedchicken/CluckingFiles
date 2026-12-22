@@ -36,6 +36,7 @@ type pane struct {
 	entries     []listing.Entry
 	driveLast   map[string]string // last folder per drive (see settings.DriveKey)
 	footer      HWND              // per-pane line: counts, selection, free space
+	pathEd      HWND              // Ctrl+L: type or paste a path
 }
 
 var (
@@ -105,6 +106,17 @@ func handleKey(h HWND, vk uintptr) bool {
 		return true
 	}
 	for _, q := range panes {
+		if q != nil && h == q.pathEd {
+			switch vk {
+			case vkEsc:
+				hidePathEdit(q)
+				return true
+			case vkReturn:
+				goToTypedPath(q)
+				return true
+			}
+			return false
+		}
 		if q != nil && h == q.filterEd {
 			switch vk {
 			case vkEsc:
@@ -204,6 +216,9 @@ func handleKey(h HWND, vk uintptr) bool {
 		return true
 	case vk == vkW && keyDown(vkCtrl):
 		closeTab(panes[i])
+		return true
+	case vk == vkL && keyDown(vkCtrl):
+		showPathEdit(panes[i])
 		return true
 	case vk == vkF && keyDown(vkCtrl):
 		showFilter(panes[i])
@@ -407,6 +422,8 @@ func create(h HWND) {
 		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis|0x100, 0, 100+i) // SS_NOTIFY: click = drive menu
 		p.filterEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 600+i)
 		p.footer = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis, 0, 700+i)
+		p.pathEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 800+i)
+		pShowWindow.Call(p.pathEd, 0)
 		pShowWindow.Call(p.filterEd, 0)
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData|0x40, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf|0x4000) // + LVS_EX_LABELTIP: full name on hover when cut off
@@ -453,6 +470,7 @@ func layout(w, h int) {
 		move(p.tabCtl, x, gap, half, tabH)
 		move(p.label, x, gap+tabH, half, lblH)
 		move(p.filterEd, x, gap+tabH, half, lblH)
+		move(p.pathEd, x, gap+tabH, half, lblH)
 		move(p.list, x, gap+tabH+lblH, half, listH)
 		move(p.footer, x+scale(4), gap+tabH+lblH+listH, half-scale(8), ftH)
 		fitColumns(p)
@@ -1474,4 +1492,87 @@ func updateFooter(p *pane) {
 		s += " · " + f
 	}
 	setText(p.footer, s)
+}
+
+// ---- Ctrl+L: type or paste a path ----
+
+func showPathEdit(p *pane) {
+	if p.search != nil || job.running {
+		return
+	}
+	hideFilterIfShown(p)
+	pShowWindow.Call(p.label, 0)
+	pShowWindow.Call(p.pathEd, 5)
+	setText(p.pathEd, p.path)
+	pSetFocus.Call(p.pathEd)
+	send(p.pathEd, emSetSel, 0, ^uintptr(0))
+	setText(statusLbl, tr("path.hint"))
+}
+
+func hideFilterIfShown(p *pane) {
+	if v, _, _ := pIsWindowVisible.Call(p.filterEd); v != 0 {
+		hideFilter(p)
+		applyFilter(p)
+	}
+}
+
+func hidePathEdit(p *pane) {
+	pShowWindow.Call(p.pathEd, 0)
+	pShowWindow.Call(p.label, 5)
+	pSetFocus.Call(p.list)
+	updateStatus()
+}
+
+// goToTypedPath opens a typed folder; a typed file opens its folder with the
+// file selected. Quotes from "Copy as path" are removed. Nothing is run.
+func goToTypedPath(p *pane) {
+	t := strings.TrimSpace(getText(p.pathEd))
+	t = strings.Trim(t, "\"")
+	if t == "" {
+		hidePathEdit(p)
+		return
+	}
+	t = expandPercent(t) // %USERPROFILE% → its value; "$" in names is left alone
+	if len(t) == 2 && t[1] == ':' {
+		t += `\`
+	}
+	st, err := os.Stat(t)
+	if err != nil {
+		msgBox(mainWnd, errText("path.bad", t, err), tr("path.title"), mbOK|mbIconWarning)
+		pSetFocus.Call(p.pathEd)
+		return
+	}
+	dir, sel := t, ""
+	if !st.IsDir() {
+		dir, sel = filepath.Dir(t), filepath.Base(t)
+	}
+	hidePathEdit(p)
+	navigate(p, dir, sel)
+}
+
+// expandPercent replaces %NAME% with the environment variable's value when it
+// exists; anything else (including a lone % or $) stays as typed.
+func expandPercent(s string) string {
+	var b strings.Builder
+	for {
+		i := strings.IndexByte(s, '%')
+		if i < 0 {
+			break
+		}
+		j := strings.IndexByte(s[i+1:], '%')
+		if j < 0 {
+			break
+		}
+		name := s[i+1 : i+1+j]
+		if v, ok := os.LookupEnv(name); ok && name != "" {
+			b.WriteString(s[:i])
+			b.WriteString(v)
+			s = s[i+2+j:]
+			continue
+		}
+		b.WriteString(s[:i+1])
+		s = s[i+1:]
+	}
+	b.WriteString(s)
+	return b.String()
 }

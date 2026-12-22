@@ -119,6 +119,7 @@ const (
 	vkC               = 0x43
 	vkH               = 0x48
 	vkF               = 0x46
+	vkL               = 0x4C
 	vkA               = 0x41
 	vkF1              = 0x70
 	vkF3              = 0x72

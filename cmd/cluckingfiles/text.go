@@ -290,6 +290,9 @@ var texts = map[string][2]string{ // [en, da]
 	"foot.count":          {"%d files (%s), %d folders", "%d filer (%s), %d mapper"},
 	"foot.sel":            {"selected %d (%s)", "markeret %d (%s)"},
 	"foot.seldirs":        {" incl. %d folders", " heraf %d mapper"},
+	"path.hint":           {"Type or paste a path, Enter to go, Esc to cancel. A file path opens its folder with the file selected.", "Skriv eller indsæt en sti, Enter for at gå dertil, Esc for at fortryde. En filsti åbner mappen med filen markeret."},
+	"path.bad":            {"Cannot open %s", "Kan ikke åbne %s"},
+	"path.title":          {"Go to path", "Gå til sti"},
 	"menu.props":          {"Properties (coming)", "Egenskaber (kommer)"},
 	"err.notfound":        {"%s no longer exists – showing %s", "%s findes ikke længere – viser %s"},
 }

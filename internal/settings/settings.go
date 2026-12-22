@@ -7,6 +7,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+
+	"github.com/caffinatedchicken/CluckingFiles/internal/servers"
 )
 
 // Tab is one open tab: its folder and the item that was selected.
@@ -32,6 +34,8 @@ type Settings struct {
 	SortDesc   bool `json:"sort_desc,omitempty"`
 	// integration
 	HideCluckify bool `json:"hide_cluckify,omitempty"`
+	// SSH bookmarks (no passwords, ever)
+	Servers []servers.Server `json:"servers,omitempty"`
 }
 
 const FileName = "CluckingFiles.settings.json"

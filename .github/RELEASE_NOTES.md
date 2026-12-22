@@ -1,9 +1,15 @@
-**CluckingFiles 0.1.0-alpha.20 – CLUCKIFY integration**
+**CluckingFiles 0.1.0-alpha.21 – SSH servers**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.21 – SSH servers (Shift+F9)
+- **Shift+F9** or Network → *SSH-servere…*: bookmarks for your own servers (name + `user@host` or `user@host:port`, IPv6 in `[ ]`).
+- Each server: **Open SSH** (a tab in Windows Terminal, or a console window) and **apt update + upgrade** (`sudo apt update && sudo apt upgrade`, then the terminal waits for Enter so you can read the result). sudo asks for its password and apt asks before upgrading – in the terminal you see.
+- Uses Windows' own `ssh.exe` and your keys. **CluckingFiles never sees, asks for or stores a password**, and opens no connection itself. If `ssh.exe` is missing it says how to add Windows' "OpenSSH Client" – it installs nothing itself.
+- Addresses are checked strictly (no leading `-`, no spaces or shell characters), so nothing can be passed to ssh.exe as an option.
 
 ### New in alpha.20 – CLUCKIFY integration (optional)
 - **Status lamp** at the right of the status line: `🐔 CLUCKIFY: aktiv · 2 bundet · 1 blokeret`, plus `⚠ … kræver opmærksomhed` when an app's identity changed or rules are missing; `stoppet` / `svarer ikke`. Nothing is shown when CLUCKIFY is not installed. Updated every minute. View → *Vis CLUCKIFY-status* turns it off.

@@ -162,6 +162,9 @@ func handleKey(h HWND, vk uintptr) bool {
 	case vk == vkF4 && !alt:
 		editItem(panes[i])
 		return true
+	case vk == vkF9 && !alt && keyDown(vkShift):
+		sshMenu(panes[i])
+		return true
 	case vk == vkF9 && !alt:
 		terminal(panes[i])
 		return true

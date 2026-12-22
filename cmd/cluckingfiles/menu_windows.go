@@ -71,6 +71,7 @@ const (
 	cmdKeys
 	cmdClLamp
 	cmdProxy
+	cmdSSH
 	cmdDocs
 	cmdAbout
 )
@@ -142,7 +143,7 @@ func buildMenu(h HWND) {
 		{cmdArchive, "m.archive", false}, {0, "-", false}, {cmdHash, "m.hash", true}, {cmdVerify, "m.verify", true},
 		{0, "-", false}, {cmdTerminal, "m.terminal", true},
 	})
-	add("mb.net", []menuEntry{{cmdProxy, "m.proxy", true}, {0, "-", false}, {cmdNetwork, "m.network", false}})
+	add("mb.net", []menuEntry{{cmdSSH, "m.ssh", true}, {cmdProxy, "m.proxy", true}, {0, "-", false}, {cmdNetwork, "m.network", false}})
 	add("mb.config", []menuEntry{
 		{cmdSettings, "m.settings", false}, {cmdAppearance, "m.appearance", false},
 		{cmdToolbar, "m.toolbar", false}, {cmdKeys, "m.keys", false},
@@ -290,6 +291,8 @@ func runCommand(id int) {
 		}
 	case cmdProxy:
 		startViaProxy(p)
+	case cmdSSH:
+		sshMenu(p)
 	case cmdRefresh:
 		refresh(p)
 	case cmdBack:

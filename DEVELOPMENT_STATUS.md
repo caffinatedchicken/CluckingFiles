@@ -2,6 +2,7 @@
 
 ## 0.1.0-alpha.18 – search words are AND (2026-12-22)
 - **Owner test of alpha.17 (17:52):** `*.epub, wicca` in D:\epubz → 8 results, label and status correct; but the comma became part of `*.epub,` and words were OR, so only `wicca` matched – right result by luck. **Change:** name terms are AND, `;` inside a term is OR, trailing commas ignored (tests: `*.epub, wicca`, `*.epub;*.txt wicca`, `*.epub;*.txt`). Search view, Enter/Backspace verified by the screenshot.
+- **Verified on Windows (owner, 18:35):** `*.epub;*.pdf wicca` in D:\\epubz → the same 8 wicca books, label `🔍 "*.epub;*.pdf wicca" i D:\\epubz (8)`. Noted: in a narrow window the status line was empty while the key hint still showed – to look at (layout when the window is narrow).
 
 ## 0.1.0-alpha.17 – M2: search (2026-12-22)
 - `ops.ParseQuery` (names as filter alternatives, `>`/`<` sizes with units, `efter:/før:/after:/before:` dates in 2026-12-22, 22-12-2026, 22.12.2026, `tekst:/text:` with quotes; errors for anything unclear), `ops.Search` (WalkDir, links/junctions never followed and not listed, unreadable counted, folders match by name only when no size/text criteria, content streamed in 1 MiB chunks with overlap, case-insensitive UTF-8/ASCII – UTF-16 text files are **not** searched yet, max 5000 results, cancel).

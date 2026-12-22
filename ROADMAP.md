@@ -50,6 +50,7 @@ Cloud-drive integrations with vendor accounts, telemetry, auto-update that runs 
 
 
 ## Ideas (not planned, no code)
+- **EggVault logins** (owner, 2026-12-22): SSH/FTP logins from EggVault (MANTRA's vault) when unlocked, otherwise ask. Proposal both halves: docs/EGGVAULT_LINK.md. MANTRA side is Codex's (after 2026-12-26).
 - **CLUCKLINK Connection Manager** (owner brainstorm, 2026-12-22): see CLUCKIFY endpoints, route each server/protocol through one, "never connect directly". Findings and protocol proposal: docs/CLUCKLINK.md. Fits with M5; discovery pipe in CLUCKIFY after 0.3.0.
 - **MANTRA plugin** (owner, 2026-12-22): play music from MANTRA inside CluckingFiles – e.g. a small now-playing strip or "play this folder in MANTRA". Needs a documented, local-only interface from MANTRA first; CluckingFiles will not touch MANTRA's code or files on its own.
 - **apt upgrade without sudo** for servers where you log in as root.

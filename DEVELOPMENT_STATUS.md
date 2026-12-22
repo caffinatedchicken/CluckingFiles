@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.17 – M2: search (2026-12-22)
+- `ops.ParseQuery` (names as filter alternatives, `>`/`<` sizes with units, `efter:/før:/after:/before:` dates in 2026-12-22, 22-12-2026, 22.12.2026, `tekst:/text:` with quotes; errors for anything unclear), `ops.Search` (WalkDir, links/junctions never followed and not listed, unreadable counted, folders match by name only when no size/text criteria, content streamed in 1 MiB chunks with overlap, case-insensitive UTF-8/ASCII – UTF-16 text files are **not** searched yet, max 5000 results, cancel).
+- GUI: Alt+F7 (WM_SYSKEYDOWN passed through), one-line query box with examples in the status line, background job with live count, results view in the pane (🔍 label), Enter → folder with the item selected, Backspace → back, F2/F5/F6/F7/F8/Del/Ctrl+C/X/V blocked in the results view with an explanation (names there are relative paths), Ctrl+F and Ctrl+H allowed.
+- **Tested:** parser, name/size/date/text (incl. æøå across a chunk border), links never followed, cancel – Linux `-race`; Windows CI below. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.16 – M2: quick filter (2026-12-22)
 - `listing.Match` (case-insensitive contains; `*`/`?` wildcards on the whole name via `path.Match`; `;` for alternatives; bad patterns never match) with tests incl. æøå. Pane keeps `all` and the filtered `entries`; `..` always stays; navigating to another folder clears the filter; refresh keeps it.
 - GUI: Ctrl+F shows an EDIT over the folder label, EN_CHANGE filters live, Enter/↓ to the list, Esc clears (in the field or in the list); status line shows "Filter: n of m".

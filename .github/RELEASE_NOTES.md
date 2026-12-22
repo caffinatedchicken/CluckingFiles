@@ -1,9 +1,18 @@
-**CluckingFiles 0.1.0-alpha.16 – quick filter**
+**CluckingFiles 0.1.0-alpha.17 – search**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.17 – search (Alt+F7)
+- **Alt+F7** searches the current folder and all sub-folders with one line:
+  - name: `*.epub`, `wicca`, `*.jpg;*.png` (same rules as the quick filter)
+  - size: `>100MB`, `<2GB` (B, KB, MB, GB, TB)
+  - date: `efter:2026-01-01`, `før:2026-06-01` (or `after:` / `before:`)
+  - content: `tekst:"some words"` (or `text:`), case-insensitive, UTF-8/ASCII
+- Results appear in the pane (relative paths). **Enter** opens the file's folder with the file selected, **Backspace** goes back. Ctrl+F filters the results; Ctrl+H checksums them. Copy/move/delete work after Enter, in the real folder.
+- **Esc** stops and shows what was found so far. Links and junctions are never followed. Folders without access are skipped and counted. At most 5000 results.
 
 ### New in alpha.16 – quick filter (Ctrl+F)
 - **Ctrl+F** opens a filter field above the pane; the list shows only names that match while you type. Case-insensitive; `*` and `?` are wildcards (`*.mp4`), `;` gives several (`*.jpg;*.png`); without wildcards it means "contains".

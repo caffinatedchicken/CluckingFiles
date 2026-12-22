@@ -28,7 +28,8 @@ type pane struct {
 	all         []listing.Entry // the whole folder; entries is the filtered view
 	filter      string
 	filterEd    HWND
-	path        string // "" = drive list
+	search      *searchState // non-nil while the pane shows search results
+	path        string       // "" = drive list
 	entries     []listing.Entry
 }
 
@@ -78,7 +79,7 @@ func main() {
 		if int32(r) <= 0 {
 			break
 		}
-		if (m.Message == wmKeyDown || m.Message == wmSysKeyDown && (m.WParam == vkLeft || m.WParam == vkRight)) && handleKey(m.Hwnd, m.WParam) {
+		if (m.Message == wmKeyDown || m.Message == wmSysKeyDown && (m.WParam == vkLeft || m.WParam == vkRight || m.WParam == vkF7)) && handleKey(m.Hwnd, m.WParam) {
 			continue
 		}
 		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
@@ -125,7 +126,22 @@ func handleKey(h HWND, vk uintptr) bool {
 			return true
 		}
 	}
+	if panes[i].search != nil {
+		ctrl := keyDown(vkCtrl)
+		switch {
+		case vk == vkF2, vk == vkF5, vk == vkF6, vk == vkF8, vk == vkDelete, vk == vkApps,
+			vk == vkF7 && !keyDown(vkMenu), ctrl && (vk == vkC || vk == vkX || vk == vkV):
+			setText(statusLbl, tr("search.noops"))
+			return true
+		case vk == vkBack:
+			navigate(panes[i], panes[i].search.root, "")
+			return true
+		}
+	}
 	switch {
+	case vk == vkF7 && keyDown(vkMenu):
+		searchItems(panes[i])
+		return true
 	case vk == vkTab && keyDown(vkCtrl):
 		if keyDown(vkShift) {
 			cycleTab(panes[i], -1)
@@ -422,6 +438,7 @@ func cell(e listing.Entry, col int) string {
 
 // navigate shows path in p and selects the entry named sel (or the first).
 func navigate(p *pane, path, sel string) bool {
+	p.search = nil // any folder view ends a search result view
 	var es []listing.Entry
 	if path == "" {
 		es = listing.Drives()
@@ -498,6 +515,10 @@ func goUp(p *pane) {
 }
 
 func open(p *pane) {
+	if p.search != nil {
+		openResult(p)
+		return
+	}
 	i := focused(p.list)
 	if i < 0 || i >= len(p.entries) {
 		return
@@ -543,6 +564,10 @@ func updateLabels() {
 		mark := "   "
 		if i == active {
 			mark = "▶ "
+		}
+		if p.search != nil {
+			setText(p.label, mark+fmt.Sprintf(tr("search.label"), listing.Visible(p.search.query), p.search.root, len(p.entries)-1))
+			continue
 		}
 		setText(p.label, mark+nameOrDrives(p.path))
 	}

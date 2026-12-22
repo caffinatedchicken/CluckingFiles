@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/caffinatedchicken/CluckingFiles/internal/icons"
 	"github.com/caffinatedchicken/CluckingFiles/internal/settings"
 	"os"
 	"path/filepath"
@@ -297,6 +298,7 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 	case wmDpiChanged:
 		dpi = int(wp >> 16 & 0xFFFF)
 		makeFont()
+		applyIcons()
 		for _, c := range allControls() {
 			send(c, wmSetFont, font, 1)
 		}
@@ -404,7 +406,7 @@ func create(h HWND) {
 		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis|0x100, 0, 100+i) // SS_NOTIFY: click = drive menu
 		p.filterEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 600+i)
 		pShowWindow.Call(p.filterEd, 0)
-		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
+		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData|0x40, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf|0x4000) // + LVS_EX_LABELTIP: full name on hover when cut off
 		addColumn(p.list, 0, tr("col.name"), scale(300), false)
 		addColumn(p.list, 1, tr("col.size"), scale(colSizeW), true)
@@ -487,6 +489,9 @@ func onNotify(hdr *NMHDR, lp uintptr) uintptr {
 		di := (*NMLVDISPINFOW)(unsafe.Pointer(lp))
 		if di.Item.Mask&lvifText != 0 && int(di.Item.Item) < len(p.entries) {
 			writeText(di.Item.Text, di.Item.TextMax, cell(p.entries[di.Item.Item], int(di.Item.SubItem)))
+		}
+		if di.Item.Mask&lvifImage != 0 && int(di.Item.Item) < len(p.entries) {
+			di.Item.Image = int32(icons.Index(icons.For(p.entries[di.Item.Item])))
 		}
 	case lvnODFindItem:
 		return uintptr(findItem(p, (*NMLVFINDITEMW)(unsafe.Pointer(lp))))

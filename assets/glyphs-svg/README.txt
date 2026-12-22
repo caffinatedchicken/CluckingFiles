@@ -1,0 +1,2 @@
+BAWK Glyphs / Forged Edition v0.1
+24 custom-drawn vector glyphs, 24x24 viewBox. SVG uses currentColor; substitute a validated theme color before native rasterization. PNGs are transparent Obsidian-colored assets at 16, 24, 32, 48, 64 px. No external fonts, scripts or dependencies in SVG. Integrate with existing Win32 image lists; preserve DPI scaling and semantic warning colors. Test legibility at actual sizes. These are initial artwork, not tested in CluckingFiles. No third-party icon library used. You may use, modify and distribute these assets with BAWK projects.

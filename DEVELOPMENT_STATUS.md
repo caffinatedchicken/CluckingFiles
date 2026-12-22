@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.15 – M2: tabs, history, bookmarks (2026-12-22)
+- `internal/settings`: tabs per pane (path + selected item + active tab), bookmarks (case-insensitive no duplicates), per-tab history (50 steps, browser-style forward clearing). File next to the exe when writable, else `%APPDATA%\CluckingFiles`; saved via temp file + replace; damaged file kept as `.broken-<time>` and reported. Tests: round trip with æøå, broken file not trusted and not touched by Load, active index clamp, history.
+- GUI: SysTabControl32 above each pane (`TCS_FOCUSNEVER`, click switches), Ctrl+T / Ctrl+W / Ctrl+Tab / Ctrl+Shift+Tab, Alt+←/→ (WM_SYSKEYDOWN passed through for the arrows), Ctrl+D bookmark menu (numbered, add, remove submenu), missing folders open the nearest existing parent with a message; state saved on bookmark change, tab open/close and window close.
+- **Tested:** settings package on Linux; Windows CI below. GUI: checklist docs/M2_TABS_TEST.md. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.14 – M2: checksums (2026-12-22)
 - `ops.HashFile` (SHA-256/SHA-1/MD5 in one pass, links and folders refused, cancel, progress), `ops.ParseSumFile` (GNU `hash  name` / `hash *name`, BSD `ALGO (name) = hash`, hash-only; BOM, comments; unknown lines counted, never guessed; algorithm from hex length), `ops.VerifySumFile` (relative to the checksum file's folder; absolute or `..` names skipped and reported), `ops.WriteSumFile` (`O_EXCL`, never overwrites).
 - GUI: Ctrl+H / context menu; one file → box with all three sums, automatic comparison with a sibling `.sha256/.sha1/.md5`, *Copy SHA-256* / *Save .sha256* / *Close*; checksum file → verify all; several files → list + save `checksums.sha256` (free name if taken). Background via a new generic job (status-line progress, Esc, safe close). `askChoiceW` for wider boxes; `clipText` (CF_UNICODETEXT).

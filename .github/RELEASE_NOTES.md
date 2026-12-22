@@ -1,9 +1,16 @@
-**CluckingFiles 0.1.0-alpha.14 – checksums**
+**CluckingFiles 0.1.0-alpha.15 – tabs, history, bookmarks**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.15 – tabs, history, bookmarks
+- **Tabs** above each pane: **Ctrl+T** new tab (same folder), **Ctrl+W** close tab, **Ctrl+Tab / Ctrl+Shift+Tab** next/previous, or click a tab. Each tab remembers its folder and selected item.
+- **History per tab:** **Alt+←** back, **Alt+→** forward (up to 50 steps).
+- **Bookmarks: Ctrl+D** – a menu with your folders (1–9, 0 as hotkeys), *Add this folder*, and *Remove*. Removing a bookmark never touches the folder.
+- **Remembered:** tabs and bookmarks are saved in `CluckingFiles.settings.json` – next to the exe when that folder is writable (portable), otherwise in `%APPDATA%\CluckingFiles`. Saved safely (temporary file, then replace). A damaged file is kept as `.broken-…` and the program starts fresh and says so.
+- A tab or bookmark whose folder is gone opens the nearest folder that still exists and says so.
 
 ### New in alpha.14 – checksums (Ctrl+H)
 - **Ctrl+H** (or right-click → *Checksum / verify*) on one or more files: SHA-256, SHA-1 and MD5 in one read, in the background, **Esc** cancels.

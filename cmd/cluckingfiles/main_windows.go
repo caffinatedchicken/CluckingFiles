@@ -21,6 +21,10 @@ import (
 
 type pane struct {
 	list, label HWND
+	tabCtl      HWND
+	tabs        []*tabState
+	cur         int
+	ready       bool   // history starts after the first folder is shown
 	path        string // "" = drive list
 	entries     []listing.Entry
 }
@@ -41,7 +45,7 @@ func main() {
 	if l, _, _ := kernel32.NewProc("GetUserDefaultUILanguage").Call(); l&0x3FF == 0x06 {
 		lang = "da"
 	}
-	icc := INITCOMMONCONTROLSEX{Size: uint32(unsafe.Sizeof(INITCOMMONCONTROLSEX{})), ICC: 0x1} // ICC_LISTVIEW_CLASSES
+	icc := INITCOMMONCONTROLSEX{Size: uint32(unsafe.Sizeof(INITCOMMONCONTROLSEX{})), ICC: 0x1 | 0x8} // ICC_LISTVIEW_CLASSES | ICC_TAB_CLASSES
 	pInitCommonControls.Call(uintptr(unsafe.Pointer(&icc)))
 
 	inst, _, _ := pGetModuleHandleW.Call(0)
@@ -71,7 +75,7 @@ func main() {
 		if int32(r) <= 0 {
 			break
 		}
-		if m.Message == wmKeyDown && handleKey(m.Hwnd, m.WParam) {
+		if (m.Message == wmKeyDown || m.Message == wmSysKeyDown && (m.WParam == vkLeft || m.WParam == vkRight)) && handleKey(m.Hwnd, m.WParam) {
 			continue
 		}
 		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
@@ -104,6 +108,28 @@ func handleKey(h HWND, vk uintptr) bool {
 		}
 	}
 	switch {
+	case vk == vkTab && keyDown(vkCtrl):
+		if keyDown(vkShift) {
+			cycleTab(panes[i], -1)
+		} else {
+			cycleTab(panes[i], 1)
+		}
+		return true
+	case vk == vkT && keyDown(vkCtrl):
+		newTab(panes[i])
+		return true
+	case vk == vkW && keyDown(vkCtrl):
+		closeTab(panes[i])
+		return true
+	case vk == vkD && keyDown(vkCtrl):
+		bookmarkMenu(panes[i])
+		return true
+	case vk == vkLeft && keyDown(vkMenu):
+		historyGo(panes[i], false)
+		return true
+	case vk == vkRight && keyDown(vkMenu):
+		historyGo(panes[i], true)
+		return true
 	case vk == vkTab:
 		other := 1 - i
 		setActive(other)
@@ -193,6 +219,7 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		}
 		return 0
 	case wmClose:
+		saveState()
 		if job.running { // never kill a copy mid-file: cancel, clean up, then close
 			job.closeAfter = true
 			job.cancel()
@@ -218,7 +245,7 @@ func makeFont() {
 func allControls() []HWND {
 	out := []HWND{statusLbl, hintLbl}
 	for _, p := range panes {
-		out = append(out, p.list, p.label)
+		out = append(out, p.list, p.label, p.tabCtl)
 	}
 	return out
 }
@@ -233,6 +260,7 @@ func child(parent HWND, class string, style uintptr, ex uintptr, id int) HWND {
 func create(h HWND) {
 	for i := range panes {
 		p := &pane{}
+		p.tabCtl = child(h, "SysTabControl32", tcsFocusNever, 0, 400+i)
 		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis, 0, 100+i)
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf)
@@ -250,8 +278,7 @@ func create(h HWND) {
 	if err != nil {
 		home = `C:\`
 	}
-	navigate(panes[0], home, "")
-	navigate(panes[1], `C:\`, "")
+	loadState([2]string{home, `C:\`})
 	setActive(0)
 	pSetFocus.Call(panes[0].list)
 }
@@ -265,13 +292,14 @@ func addColumn(list HWND, i int, title string, width int, right bool) {
 }
 
 func layout(w, h int) {
-	gap, lblH, stH := scale(6), scale(24), scale(24)
+	gap, lblH, stH, tabH := scale(6), scale(24), scale(24), scale(26)
 	half := (w - 3*gap) / 2
-	listH := h - lblH - stH - 3*gap
+	listH := h - tabH - lblH - stH - 3*gap
 	for i, p := range panes {
 		x := gap + i*(half+gap)
-		move(p.label, x, gap, half, lblH)
-		move(p.list, x, gap+lblH, half, listH)
+		move(p.tabCtl, x, gap, half, tabH)
+		move(p.label, x, gap+tabH, half, lblH)
+		move(p.list, x, gap+tabH+lblH, half, listH)
 		fixed := scale(115) + scale(125) + scale(55) + scale(26)
 		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
 	}
@@ -287,6 +315,15 @@ func layout(w, h int) {
 }
 
 func onNotify(hdr *NMHDR, lp uintptr) uintptr {
+	for k, q := range panes {
+		if q != nil && hdr.HwndFrom == q.tabCtl && hdr.Code == tcnSelChange {
+			idx, _, _ := pSendMessageW.Call(q.tabCtl, tcmGetCurSel, 0, 0)
+			setActive(k)
+			switchTab(q, int(int32(idx)))
+			pSetFocus.Call(q.list)
+			return 0
+		}
+	}
 	i := paneOf(hdr.HwndFrom)
 	if i < 0 {
 		return 0
@@ -358,7 +395,9 @@ func navigate(p *pane, path, sel string) bool {
 			return false
 		}
 	}
+	old := p.path
 	p.path, p.entries = path, es
+	afterNav(p, old)
 	send(p.list, lvmSetItemCount, uintptr(len(es)), 0)
 	pInvalidateRect.Call(p.list, 0, 1)
 	idx := 0

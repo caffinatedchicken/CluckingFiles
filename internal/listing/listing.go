@@ -319,3 +319,72 @@ func Match(name, filter string) bool {
 	}
 	return false
 }
+
+// SortKey says how a pane is sorted. Folders always stay above files.
+type SortKey int
+
+const (
+	ByName SortKey = iota
+	ByExt
+	BySize
+	ByDate
+)
+
+// SortBy orders entries like Sort (".." first, folders, then files) and
+// within each group by key; desc reverses the key order. Ties fall back to
+// the natural name order.
+func SortBy(es []Entry, key SortKey, desc bool) {
+	rank := func(e Entry) int {
+		switch {
+		case e.Kind == Up:
+			return 0
+		case e.Kind == Drive:
+			return 1
+		case e.IsContainer():
+			return 2
+		}
+		return 3
+	}
+	ext := func(n string) string {
+		if i := strings.LastIndexByte(n, '.'); i > 0 {
+			return strings.ToLower(n[i+1:])
+		}
+		return ""
+	}
+	sort.SliceStable(es, func(i, j int) bool {
+		a, b := es[i], es[j]
+		if ra, rb := rank(a), rank(b); ra != rb {
+			return ra < rb
+		}
+		c := 0
+		switch key {
+		case ByExt:
+			c = strings.Compare(ext(a.Name), ext(b.Name))
+		case BySize:
+			switch {
+			case a.Size < b.Size:
+				c = -1
+			case a.Size > b.Size:
+				c = 1
+			}
+		case ByDate:
+			switch {
+			case a.Mod.Before(b.Mod):
+				c = -1
+			case a.Mod.After(b.Mod):
+				c = 1
+			}
+		}
+		if c == 0 {
+			if naturalLess(a.Name, b.Name) {
+				c = -1
+			} else if naturalLess(b.Name, a.Name) {
+				c = 1
+			}
+		}
+		if desc {
+			return c > 0
+		}
+		return c < 0
+	})
+}

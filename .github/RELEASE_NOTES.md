@@ -1,9 +1,18 @@
-**CluckingFiles 0.1.0-alpha.18 – search**
+**CluckingFiles 0.1.0-alpha.19 – Classic Commander UI, stage 1**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.19 – Classic Commander UI, stage 1
+- **Menu bar:** File, Edit, View, Navigation, Tabs, Tools, Network, Configuration, Help. Everything that works is there with its key; what does not exist yet is **greyed out and marked "(coming)"** (multi-rename, lock/rename tab, compare, synchronize, archive, network, configuration).
+- **Function-key bar** at the bottom, clickable: F3 View · F4 Edit · F5 Copy · F6 Move · F7 New folder · F8 Delete · F9 Terminal · F10 Exit.
+- **F3 View** opens a file with its normal viewer – **never runs a program** (it says so). **F4 Edit** opens the file in Notepad – also never runs it. **F9** opens Windows Terminal (or cmd) in the pane's folder. **F10** exits (tabs saved, a running copy is cancelled and cleaned up first).
+- **Ctrl+A** select all, **Num −** select none, **Num \*** invert. **Alt+Enter** Windows' Properties. **Alt+F1 / Alt+F2** choose a drive for the left / right pane. **Ctrl+\\** root of the drive.
+- **Sort** by clicking a column (again = reverse) or from View: name, type, size, date. **Show hidden files** can be turned off. Both are remembered.
+- **Free space** of the drive in the status line. The status line now always has the full width (the key hint moved into the F-key bar).
+- Help → About shows the version and where the settings file is.
 
 ### Changed in alpha.18 (found by the owner)
 - In a search, **all words must match** (`*.epub wicca` = epub files with "wicca" in the name). Inside one word `;` means *or* (`*.epub;*.pdf wicca`). A trailing comma is ignored (`*.epub, wicca` works). Before, words meant *or*, so `*.epub, wicca` only matched by luck.

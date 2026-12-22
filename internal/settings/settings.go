@@ -26,6 +26,10 @@ type Settings struct {
 	Version   int      `json:"version"`
 	Panes     [2]Pane  `json:"panes"`
 	Bookmarks []string `json:"bookmarks"`
+	// view
+	HideHidden bool `json:"hide_hidden,omitempty"`
+	SortKey    int  `json:"sort_key,omitempty"`
+	SortDesc   bool `json:"sort_desc,omitempty"`
 }
 
 const FileName = "CluckingFiles.settings.json"

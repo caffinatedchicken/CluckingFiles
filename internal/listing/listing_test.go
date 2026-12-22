@@ -6,7 +6,9 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestParent(t *testing.T) {
@@ -150,6 +152,46 @@ func TestMatch(t *testing.T) {
 	for _, c := range cases {
 		if got := Match(c.name, c.f); got != c.want {
 			t.Errorf("Match(%q, %q) = %v", c.name, c.f, got)
+		}
+	}
+}
+
+func TestSortBy(t *testing.T) {
+	t0 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	mk := func() []Entry {
+		return []Entry{
+			{Name: "b.txt", Kind: File, Size: 300, Mod: t0.Add(2 * time.Hour)},
+			{Name: "dir", Kind: Dir, Size: -1},
+			{Name: "..", Kind: Up, Size: -1},
+			{Name: "a.zip", Kind: File, Size: 100, Mod: t0.Add(3 * time.Hour)},
+			{Name: "file10", Kind: File, Size: 200, Mod: t0},
+			{Name: "file2", Kind: File, Size: 200, Mod: t0.Add(time.Hour)},
+		}
+	}
+	names := func(es []Entry) string {
+		var s []string
+		for _, e := range es {
+			s = append(s, e.Name)
+		}
+		return strings.Join(s, " ")
+	}
+	cases := []struct {
+		key  SortKey
+		desc bool
+		want string
+	}{
+		{ByName, false, ".. dir a.zip b.txt file2 file10"},
+		{ByName, true, ".. dir file10 file2 b.txt a.zip"},
+		{BySize, false, ".. dir a.zip file2 file10 b.txt"},
+		{BySize, true, ".. dir b.txt file10 file2 a.zip"},
+		{ByDate, true, ".. dir a.zip b.txt file2 file10"},
+		{ByExt, false, ".. dir file2 file10 b.txt a.zip"},
+	}
+	for _, c := range cases {
+		es := mk()
+		SortBy(es, c.key, c.desc)
+		if got := names(es); got != c.want {
+			t.Errorf("key %d desc %v: %s, want %s", c.key, c.desc, got, c.want)
 		}
 	}
 }

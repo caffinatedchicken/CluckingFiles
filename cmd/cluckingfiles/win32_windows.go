@@ -117,6 +117,12 @@ const (
 	vkC               = 0x43
 	vkH               = 0x48
 	vkF               = 0x46
+	vkA               = 0x41
+	vkF1              = 0x70
+	vkF3              = 0x72
+	vkF4              = 0x73
+	vkF9              = 0x78
+	lvnColumnClick    = uint32(0xFFFFFF94) // -108
 	vkReturn          = 0x0D
 	vkDown            = 0x28
 	mbIconInformation = 0x40

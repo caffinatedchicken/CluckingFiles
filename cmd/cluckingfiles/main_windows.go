@@ -79,7 +79,7 @@ func main() {
 		if int32(r) <= 0 {
 			break
 		}
-		if (m.Message == wmKeyDown || m.Message == wmSysKeyDown && (m.WParam == vkLeft || m.WParam == vkRight || m.WParam == vkF7)) && handleKey(m.Hwnd, m.WParam) {
+		if (m.Message == wmKeyDown || m.Message == wmSysKeyDown) && handleKey(m.Hwnd, m.WParam) {
 			continue
 		}
 		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
@@ -138,10 +138,49 @@ func handleKey(h HWND, vk uintptr) bool {
 			return true
 		}
 	}
+	alt := keyDown(vkMenu)
 	switch {
-	case vk == vkF7 && keyDown(vkMenu):
+	case vk == vkF7 && alt:
 		searchItems(panes[i])
 		return true
+	case vk == vkF1 && alt, vk == vkF2 && alt:
+		k := 0
+		if vk == vkF2 {
+			k = 1
+		}
+		setActive(k)
+		pSetFocus.Call(panes[k].list)
+		driveMenu(panes[k])
+		return true
+	case vk == vkReturn && alt:
+		properties(panes[i])
+		return true
+	case vk == vkF3 && !alt:
+		viewItem(panes[i])
+		return true
+	case vk == vkF4 && !alt:
+		editItem(panes[i])
+		return true
+	case vk == vkF9 && !alt:
+		terminal(panes[i])
+		return true
+	case vk == vkF10 && !alt && !keyDown(vkShift) && !keyDown(vkCtrl):
+		pPostMessageW.Call(mainWnd, wmClose, 0, 0)
+		return true
+	case vk == vkA && keyDown(vkCtrl):
+		selectAll(panes[i], true)
+		return true
+	case vk == 0x6D: // Num -
+		selectAll(panes[i], false)
+		return true
+	case vk == 0x6A: // Num *
+		invertSelection(panes[i])
+		return true
+	case vk == 0xDC && keyDown(vkCtrl): // Ctrl+\
+		runCommand(cmdRoot)
+		return true
+	case alt && vk != vkLeft && vk != vkRight:
+		return false // other Alt keys: menu mnemonics, Alt+F4 …
 	case vk == vkTab && keyDown(vkCtrl):
 		if keyDown(vkShift) {
 			cycleTab(panes[i], -1)
@@ -255,6 +294,10 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 	case wmNotify:
 		return onNotify((*NMHDR)(unsafe.Pointer(lp)), lp)
 	case wmCommand:
+		if id := int(wp & 0xFFFF); (lp == 0 || wp>>16 == 0) && id >= cmdOpen && id <= cmdAbout {
+			runCommand(id) // menu item (lp == 0) or F-key button (BN_CLICKED)
+			return 0
+		}
 		if wp>>16 == 0x0300 { // EN_CHANGE
 			for _, q := range panes {
 				if q != nil && HWND(lp) == q.filterEd {
@@ -298,6 +341,7 @@ func allControls() []HWND {
 	for _, p := range panes {
 		out = append(out, p.list, p.label, p.tabCtl, p.filterEd)
 	}
+	out = append(out, fkeyBtns...)
 	return out
 }
 
@@ -323,15 +367,19 @@ func create(h HWND) {
 		addColumn(p.list, 3, tr("col.attr"), scale(55), false)
 		panes[i] = p
 	}
+	buildMenu(h)
+	createFKeyBar(h)
 	statusLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis, 0, 300)
 	hintLbl = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssEndEllipsis|0x2, 0, 301) // SS_RIGHT
 	setText(hintLbl, tr("hint"))
+	pShowWindow.Call(hintLbl, 0) // the F-key bar replaces the key hint
 
 	home, err := os.UserHomeDir()
 	if err != nil {
 		home = `C:\`
 	}
 	loadState([2]string{home, `C:\`})
+	updateMenuChecks()
 	setActive(0)
 	pSetFocus.Call(panes[0].list)
 }
@@ -345,9 +393,9 @@ func addColumn(list HWND, i int, title string, width int, right bool) {
 }
 
 func layout(w, h int) {
-	gap, lblH, stH, tabH := scale(6), scale(24), scale(24), scale(26)
+	gap, lblH, stH, tabH, fkH := scale(6), scale(24), scale(24), scale(26), scale(26)
 	half := (w - 3*gap) / 2
-	listH := h - tabH - lblH - stH - 3*gap
+	listH := h - tabH - lblH - stH - fkH - 4*gap
 	for i, p := range panes {
 		x := gap + i*(half+gap)
 		move(p.tabCtl, x, gap, half, tabH)
@@ -357,15 +405,9 @@ func layout(w, h int) {
 		fixed := scale(115) + scale(125) + scale(55) + scale(26)
 		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
 	}
-	// The status line gets the room it needs; the key hint takes what is left
-	// and disappears when the window is too narrow for it.
-	y := h - stH - gap/2
-	hintW := scale(330)
-	if w < scale(760) {
-		hintW = 0
-	}
-	move(statusLbl, gap, y, w-2*gap-hintW, stH)
-	move(hintLbl, w-gap-hintW, y, hintW, stH)
+	fy := gap + tabH + lblH + listH + gap
+	layoutFKeyBar(gap, fy, w-2*gap, fkH)
+	move(statusLbl, gap, h-stH-gap/2, w-2*gap, stH)
 }
 
 func onNotify(hdr *NMHDR, lp uintptr) uintptr {
@@ -393,6 +435,8 @@ func onNotify(hdr *NMHDR, lp uintptr) uintptr {
 		return uintptr(findItem(p, (*NMLVFINDITEMW)(unsafe.Pointer(lp))))
 	case nmReturn, nmDblClk:
 		open(p)
+	case lvnColumnClick:
+		sortColumn(int(*(*int32)(unsafe.Pointer(lp + 28)))) // NMLISTVIEW.iSubItem
 	case nmRClick:
 		setActive(i)
 		contextMenu(i)
@@ -453,6 +497,9 @@ func navigate(p *pane, path, sel string) bool {
 	old := p.path
 	if !strings.EqualFold(old, path) && p.filter != "" {
 		hideFilter(p) // a new folder starts unfiltered
+	}
+	if cfg.SortKey != 0 || cfg.SortDesc {
+		listing.SortBy(es, listing.SortKey(cfg.SortKey), cfg.SortDesc)
 	}
 	p.path, p.all = path, es
 	es = filtered(p)
@@ -592,6 +639,9 @@ func updateStatus() {
 	s := fmt.Sprintf(tr("status"), dirs, files, listing.FormatSize(size))
 	if p.filter != "" {
 		s = fmt.Sprintf(tr("filter.status"), listing.Visible(p.filter), len(p.entries)-countUp(p.entries), len(p.all)-countUp(p.all)) + " · " + s
+	}
+	if f := freeSpace(p.path); f != "" {
+		s += " · " + f
 	}
 	if n := int(send(p.list, lvmGetSelCount, 0, 0)); n > 1 {
 		s += " · " + fmt.Sprintf(tr("status.sel"), n)
@@ -1217,11 +1267,14 @@ func countUp(es []listing.Entry) int {
 
 // filtered returns p.all reduced by the filter; ".." always stays.
 func filtered(p *pane) []listing.Entry {
-	if p.filter == "" {
+	if p.filter == "" && !cfg.HideHidden {
 		return p.all
 	}
 	out := make([]listing.Entry, 0, len(p.all))
 	for _, e := range p.all {
+		if cfg.HideHidden && e.Kind != listing.Up && e.Kind != listing.Drive && strings.ContainsRune(e.Attr, 'H') {
+			continue
+		}
 		if e.Kind == listing.Up || listing.Match(e.Name, p.filter) {
 			out = append(out, e)
 		}

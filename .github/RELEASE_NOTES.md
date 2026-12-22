@@ -1,9 +1,16 @@
-**CluckingFiles 0.1.0-alpha.21 – SSH servers**
+**CluckingFiles 0.1.0-alpha.22 – Skins**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.22 – skins and language
+- Konfiguration → **Udseende**: Windows' farver, Lys, Mørk, Natugle, Hønsehus, Kul (høj kontrast) – and **Egen farve…**: pick one colour and the whole surface becomes shades of it. Text and accent are always kept readable (WCAG contrast is tested for the presets and a sweep of 4096 base colours).
+- The active pane's path shows in the accent colour. On Windows 11 the title bar follows the skin.
+- Konfiguration → **Sprog**: Følg Windows / Dansk / English (takes effect at next start).
+- Honest limits: the menu bar, the tab row and small dialogs keep Windows' own look. Dark lists, scroll bars and buttons use Windows' built-in dark theme names; on older Windows they simply stay light.
+- docs/NETWORK.md: what CluckingFiles uses on the network (now: nothing; ssh.exe is its own program and needs its own CLUCKIFY rule), and the planned M5 ports.
 
 ### New in alpha.21 – SSH servers (Shift+F9)
 - **Shift+F9** or Network → *SSH-servere…*: bookmarks for your own servers (name + `user@host` or `user@host:port`, IPv6 in `[ ]`).

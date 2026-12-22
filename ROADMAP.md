@@ -47,3 +47,8 @@ Directory synchronisation, duplicate finder, skins, CLUCKLINK compatibility.
 
 ## Not planned
 Cloud-drive integrations with vendor accounts, telemetry, auto-update that runs without asking, shell-extension DLLs injected into Explorer.
+
+
+## Ideas (not planned, no code)
+- **MANTRA plugin** (owner, 2026-12-22): play music from MANTRA inside CluckingFiles – e.g. a small now-playing strip or "play this folder in MANTRA". Needs a documented, local-only interface from MANTRA first; CluckingFiles will not touch MANTRA's code or files on its own.
+- **apt upgrade without sudo** for servers where you log in as root.

@@ -1,5 +1,11 @@
 # Development status
 
+## 0.1.0-alpha.22 – skins, language, network overview (2026-12-22)
+- `internal/theme`: presets, `FromBase` (shades of one colour with contrast repair), WCAG luminance/contrast, COLORREF – tests incl. a 4096-colour sweep.
+- GUI: Udseende/Sprog submenus in Konfiguration; WM_CTLCOLOR* painting, ListView colours, DarkMode_Explorer/ItemsView theme names for dark skins, DWM caption colour (Win11), ChooseColor for "Egen farve…". Settings: theme, theme_base, lang.
+- docs/NETWORK.md for CLUCKIFY rules; MANTRA plugin idea in ROADMAP (no MANTRA code touched).
+- **Not verified on Windows yet** – docs/SKINS_TEST.md.
+
 ## 0.1.0-alpha.21 – SSH server bookmarks (2026-12-22)
 - Owner wish: a PuTTY/KiTTY-like way to work on the two Kimsufi servers (apt update/upgrade, Ampache, Docker). A built-in terminal pane is M5 work (network code, terminal emulation); now: bookmarks that start Windows' own `ssh.exe` in Windows Terminal (`wt new-tab`) or a console.
 - `internal/servers`: strict `user@host[:port]` / IPv6 parsing (rejects option injection like `-oProxyCommand=…`, spaces, shell characters, bad ports), ssh argument building (`-p`, `-t` when a command is given), Windows command-line quoting, the apt command with a pause that contains no `;` (Windows Terminal separator) and no double quotes – tests.

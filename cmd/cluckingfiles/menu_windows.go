@@ -82,6 +82,8 @@ var (
 	pCreateMenu          = user32.NewProc("CreateMenu")
 	pSetMenu             = user32.NewProc("SetMenu")
 	pCheckMenuItem       = user32.NewProc("CheckMenuItem")
+	pGetSubMenu          = user32.NewProc("GetSubMenu")
+	pInsertMenuW         = user32.NewProc("InsertMenuW")
 	pDrawMenuBar         = user32.NewProc("DrawMenuBar")
 	pPostMessageW        = user32.NewProc("PostMessageW")
 	pShellExecuteExW     = syscall.NewLazyDLL("shell32.dll").NewProc("ShellExecuteExW")
@@ -144,10 +146,12 @@ func buildMenu(h HWND) {
 		{0, "-", false}, {cmdTerminal, "m.terminal", true},
 	})
 	add("mb.net", []menuEntry{{cmdSSH, "m.ssh", true}, {cmdProxy, "m.proxy", true}, {0, "-", false}, {cmdNetwork, "m.network", false}})
-	add("mb.config", []menuEntry{
-		{cmdSettings, "m.settings", false}, {cmdAppearance, "m.appearance", false},
-		{cmdToolbar, "m.toolbar", false}, {cmdKeys, "m.keys", false},
-	})
+	add("mb.config", []menuEntry{{cmdToolbar, "m.toolbar", false}, {cmdKeys, "m.keys", false}})
+	if cfgMenu, _, _ := pGetSubMenu.Call(menuBar, 7); cfgMenu != 0 {
+		pInsertMenuW.Call(cfgMenu, 0, 0x400|0x10, themeMenu(), uintptr(unsafe.Pointer(u16(tr("m.appearance")))))
+		pInsertMenuW.Call(cfgMenu, 1, 0x400|0x10, langMenu(), uintptr(unsafe.Pointer(u16(tr("m.language")))))
+		pInsertMenuW.Call(cfgMenu, 2, 0x400|0x800, 0, 0) // MF_BYPOSITION | MF_SEPARATOR
+	}
 	add("mb.help", []menuEntry{{cmdDocs, "m.docs", true}, {cmdAbout, "m.about", true}})
 	pSetMenu.Call(h, menuBar)
 	updateMenuChecks()
@@ -170,6 +174,7 @@ func updateMenuChecks() {
 	check(cmdSortDesc, cfg.SortDesc)
 	check(cmdHidden, !cfg.HideHidden)
 	check(cmdClLamp, !cfg.HideCluckify)
+	themeMenuChecks(check)
 	pDrawMenuBar.Call(mainWnd)
 }
 

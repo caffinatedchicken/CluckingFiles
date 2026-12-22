@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/caffinatedchicken/CluckingFiles/internal/settings"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -49,6 +50,9 @@ func main() {
 	runtime.LockOSThread()
 	if l, _, _ := kernel32.NewProc("GetUserDefaultUILanguage").Call(); l&0x3FF == 0x06 {
 		lang = "da"
+	}
+	if s, err := settings.Load(settings.Dir()); err == nil && (s.Lang == "da" || s.Lang == "en") {
+		lang = s.Lang // the user's own choice wins over Windows' language
 	}
 	icc := INITCOMMONCONTROLSEX{Size: uint32(unsafe.Sizeof(INITCOMMONCONTROLSEX{})), ICC: 0x1 | 0x8} // ICC_LISTVIEW_CLASSES | ICC_TAB_CLASSES
 	pInitCommonControls.Call(uintptr(unsafe.Pointer(&icc)))
@@ -297,7 +301,14 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		return 0
 	case wmNotify:
 		return onNotify((*NMHDR)(unsafe.Pointer(lp)), lp)
+	case wmCtlColorEdit, wmCtlColorStatic, wmCtlColorBtn:
+		if br, ok := ctlColor(msg, wp, HWND(lp)); ok {
+			return br
+		}
 	case wmCommand:
+		if (lp == 0) && themeCommand(int(wp&0xFFFF)) {
+			return 0
+		}
 		if id := int(wp & 0xFFFF); (lp == 0 || wp>>16 == 0) && id >= cmdOpen && id <= cmdAbout {
 			runCommand(id) // menu item (lp == 0) or F-key button (BN_CLICKED)
 			return 0
@@ -388,6 +399,7 @@ func create(h HWND) {
 	}
 	loadState([2]string{home, `C:\`})
 	updateMenuChecks()
+	applyTheme()
 	setActive(0)
 	pSetFocus.Call(panes[0].list)
 }
@@ -632,6 +644,13 @@ func updateLabels() {
 			continue
 		}
 		setText(p.label, mark+nameOrDrives(p.path))
+	}
+	if curTheme != nil {
+		for _, p := range panes {
+			if p != nil {
+				pInvalidateRect.Call(p.label, 0, 1)
+			}
+		}
 	}
 }
 

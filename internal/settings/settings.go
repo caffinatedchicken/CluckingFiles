@@ -32,6 +32,10 @@ type Settings struct {
 	HideHidden bool `json:"hide_hidden,omitempty"`
 	SortKey    int  `json:"sort_key,omitempty"`
 	SortDesc   bool `json:"sort_desc,omitempty"`
+	// appearance: "" / "system" = Windows' colours, a preset key, or "custom"
+	Theme     string `json:"theme,omitempty"`
+	ThemeBase uint32 `json:"theme_base,omitempty"` // 0xRRGGBB for "custom"
+	Lang      string `json:"lang,omitempty"`       // "" = follow Windows, "da", "en"
 	// integration
 	HideCluckify bool `json:"hide_cluckify,omitempty"`
 	// SSH bookmarks (no passwords, ever)

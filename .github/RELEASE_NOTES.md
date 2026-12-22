@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.24 – Compare folders**
+**CluckingFiles 0.1.0-alpha.25 – Folders in bold**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.25
+- **Folders are shown in bold** (also "..", drives and links to folders), so they stand apart from files at a glance (owner wish).
 
 ### New in alpha.24 – Compare folders (Shift+F2)
 - Værktøjer → **Sammenlign mapper** or **Shift+F2**: compares the two panes by name (case-insensitive), size and time (±2 s for FAT/exFAT). Each pane then has selected what exists only there, is newer there, or differs without a clear winner – press **F5** to copy it across.

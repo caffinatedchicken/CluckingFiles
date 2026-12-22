@@ -367,6 +367,7 @@ func makeFont() {
 	}
 	font, _, _ = pCreateFontW.Call(uintptr(int(-scale(12))), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0,
 		uintptr(unsafe.Pointer(u16("Segoe UI"))))
+	makeBoldFont()
 }
 
 func allControls() []HWND {
@@ -465,6 +466,9 @@ func onNotify(hdr *NMHDR, lp uintptr) uintptr {
 	i := paneOf(hdr.HwndFrom)
 	if i < 0 {
 		return 0
+	}
+	if hdr.Code == nmCustomDraw {
+		return customDraw(panes[i], lp)
 	}
 	p := panes[i]
 	switch hdr.Code {

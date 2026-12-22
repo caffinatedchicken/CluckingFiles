@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.25 – folders in bold (2026-12-22)
+- NM_CUSTOMDRAW on the file lists: rows that open as a folder get a bold font (CDRF_NEWFONT). **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.24 – compare folders (2026-12-22)
 - `listing.Compare`: by lower-case name; Same / OnlyLeft / OnlyRight / LeftNewer / RightNewer / Differs / KindDiffers; ±2 s tolerance; folders by presence only; selection lists for each side. Tests.
 - GUI: Shift+F2 and Værktøjer → Sammenlign mapper (was "kommer"); selects in both panes, summary box, note when a filter/hidden setting limits what was compared. Read-only.

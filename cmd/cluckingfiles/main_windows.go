@@ -98,7 +98,7 @@ func handleKey(h HWND, vk uintptr) bool {
 			job.cancel()
 			setText(statusLbl, tr("copy.cancelling"))
 			return true
-		case vkF2, vkF5, vkF6, vkF7, vkF8, vkDelete, vkApps:
+		case vkF2, vkF5, vkF6, vkF7, vkF8, vkDelete, vkApps, vkH:
 			setText(statusLbl, tr("copy.busy"))
 			return true
 		}
@@ -129,6 +129,9 @@ func handleKey(h HWND, vk uintptr) bool {
 		return true
 	case vk == vkF5:
 		copyItems(panes[i])
+		return true
+	case vk == vkH && keyDown(vkCtrl):
+		hashItems(panes[i])
 		return true
 	case vk == vkC && keyDown(vkCtrl):
 		clipPut(panes[i], false)
@@ -653,6 +656,7 @@ func contextMenu(i int) {
 	pAppendMenuW.Call(menu, mfSeparator, 0, 0)
 	add(6, "menu.rename", hasItem)
 	add(7, "menu.newfolder", p.path != "")
+	add(9, "menu.hash", hasItem)
 	add(8, "menu.props", false)
 	var pt POINT
 	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -668,6 +672,8 @@ func contextMenu(i int) {
 		clipPaste(p)
 	case 5:
 		deleteItems(p)
+	case 9:
+		hashItems(p)
 	case 6:
 		renameItem(p)
 	case 7:
@@ -786,6 +792,11 @@ var job struct {
 	plan       ops.CopyPlan
 	done       chan copyDone
 	dst        *pane
+	// generic jobs (checksum …): the worker sends back the function that
+	// shows the result; progress says what to put in the status line.
+	generic  bool
+	genDone  chan func()
+	progress func() string
 }
 
 type copyDone struct {
@@ -888,6 +899,21 @@ func runTransfer(srcDir string, names []string, dst *pane, move bool) {
 }
 
 func copyTick() {
+	if job.generic {
+		select {
+		case finish := <-job.genDone:
+			pKillTimer.Call(mainWnd, copyTimer)
+			job.running, job.generic = false, false
+			job.cancel()
+			finish()
+			if job.closeAfter {
+				pDestroyWindow.Call(mainWnd)
+			}
+		default:
+			setText(statusLbl, job.progress())
+		}
+		return
+	}
 	select {
 	case d := <-job.done:
 		pKillTimer.Call(mainWnd, copyTimer)

@@ -52,6 +52,12 @@ func askChoice(owner HWND, title, text string, buttons []string) int {
 // dangerous question put the safe button first and pass cancel 0, so Enter,
 // Esc and the close box all choose it.
 func askChoiceSafe(owner HWND, title, text string, buttons []string, cancel int) int {
+	return askChoiceW(owner, title, text, buttons, cancel, 500)
+}
+
+// askChoiceW is askChoiceSafe with a minimum box width (unscaled pixels), for
+// long unbreakable lines such as checksums.
+func askChoiceW(owner HWND, title, text string, buttons []string, cancel, minWidth int) int {
 	inst, _, _ := pGetModuleHandleW.Call(0)
 	cls := u16("CluckingFilesChoice")
 	if !choiceClassDone {
@@ -71,7 +77,7 @@ func askChoiceSafe(owner HWND, title, text string, buttons []string, cancel int)
 		}
 		total += bws[i] + scale(8)
 	}
-	cw := scale(500)
+	cw := scale(minWidth)
 	if total-scale(8)+2*m > cw { // the buttons decide the width when they need more room
 		cw = total - scale(8) + 2*m
 	}

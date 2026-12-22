@@ -1,9 +1,16 @@
-**CluckingFiles 0.1.0-alpha.13 – permanent delete**
+**CluckingFiles 0.1.0-alpha.14 – checksums**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.14 – checksums (Ctrl+H)
+- **Ctrl+H** (or right-click → *Checksum / verify*) on one or more files: SHA-256, SHA-1 and MD5 in one read, in the background, **Esc** cancels.
+- If `file.sha256` (or `.sha1`, `.md5`, `…sum`) lies next to the file, it is compared automatically: **✅ matches** or **❌ does NOT match**.
+- **Ctrl+H on a checksum file** (`.sha256`, `SHA256SUMS`, `.md5` …) checks every file it lists: OK / WRONG / missing. Understands `hash  name`, `hash *name`, `SHA256 (name) = hash` and hash-only files. Names that point outside the folder are skipped and reported, never followed. Lines it does not understand are counted, never guessed.
+- **Copy SHA-256** or **Save .sha256 file** – never overwrites an existing checksum file.
+- MD5 and SHA-1 are shown for old checksum files only; the box says SHA-256 is the one to trust.
 
 ### New in alpha.13 – permanent delete (Shift+F8 / Shift+Delete)
 - Deletes **without the Recycle Bin**. One question that says so plainly, with totals and names.

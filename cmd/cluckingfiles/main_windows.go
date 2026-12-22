@@ -407,9 +407,9 @@ func create(h HWND) {
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf)
 		addColumn(p.list, 0, tr("col.name"), scale(300), false)
-		addColumn(p.list, 1, tr("col.size"), scale(115), true)
-		addColumn(p.list, 2, tr("col.date"), scale(125), false)
-		addColumn(p.list, 3, tr("col.attr"), scale(55), false)
+		addColumn(p.list, 1, tr("col.size"), scale(colSizeW), true)
+		addColumn(p.list, 2, tr("col.date"), scale(colDateW), false)
+		addColumn(p.list, 3, tr("col.attr"), scale(colAttrW), false)
 		panes[i] = p
 	}
 	buildMenu(h)
@@ -450,8 +450,7 @@ func layout(w, h int) {
 		move(p.label, x, gap+tabH, half, lblH)
 		move(p.filterEd, x, gap+tabH, half, lblH)
 		move(p.list, x, gap+tabH+lblH, half, listH)
-		fixed := scale(115) + scale(125) + scale(55) + scale(26)
-		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
+		fitColumns(p)
 	}
 	fy := gap + tabH + lblH + listH + gap
 	layoutFKeyBar(gap, fy, w-2*gap, fkH)
@@ -564,6 +563,7 @@ func navigate(p *pane, path, sel string) bool {
 	p.entries = es
 	afterNav(p, old)
 	send(p.list, lvmSetItemCount, uintptr(len(es)), 0)
+	fitColumns(p) // a scroll bar may have come or gone
 	pInvalidateRect.Call(p.list, 0, 1)
 	idx := 0
 	for j, e := range es {
@@ -1363,6 +1363,7 @@ func applyFilter(p *pane) {
 	}
 	p.entries = filtered(p)
 	send(p.list, lvmSetItemCount, uintptr(len(p.entries)), 0)
+	fitColumns(p) // a scroll bar may have come or gone
 	pInvalidateRect.Call(p.list, 0, 1)
 	idx, found := 0, false
 	for j, e := range p.entries {
@@ -1401,4 +1402,22 @@ func getText(h HWND) string {
 	buf := make([]uint16, n+1)
 	pGetWindowTextW.Call(h, uintptr(unsafe.Pointer(&buf[0])), n+1)
 	return syscall.UTF16ToString(buf)
+}
+
+// Column widths (96 dpi). The name column takes all the rest, measured from
+// the list's real client width, so it grows when there is no scroll bar.
+const (
+	colSizeW = 100
+	colDateW = 120
+	colAttrW = 42
+)
+
+func fitColumns(p *pane) {
+	if p == nil || p.list == 0 {
+		return
+	}
+	var r [4]int32
+	pGetClientRect.Call(p.list, uintptr(unsafe.Pointer(&r)))
+	w := int(r[2]) - scale(colSizeW) - scale(colDateW) - scale(colAttrW) - scale(2)
+	send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), w)))
 }

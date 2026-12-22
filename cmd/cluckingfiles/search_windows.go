@@ -84,6 +84,7 @@ func showResults(p *pane, root, q string, res []ops.Result, st ops.SearchStats, 
 	p.search = &searchState{root: root, query: q}
 	p.path, p.all, p.entries = root, es, es
 	send(p.list, lvmSetItemCount, uintptr(len(es)), 0)
+	fitColumns(p) // a scroll bar may have come or gone
 	pInvalidateRect.Call(p.list, 0, 1)
 	selectOnly(p.list, min(1, len(es)-1))
 	updateLabels()

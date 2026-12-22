@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.29 – wider names (2026-12-23)
+- Owner compared alpha.28 (Obsidian) with Total Commander side by side: Obsidian, readable headers, dark tabs with gold underline and skinned selection seen working. Names were cut while the attribute column stood half empty → `fitColumns`: name width = list client width − fixed columns (100/120/42 at 96 dpi), re-fitted after every listing (scroll bar may appear). **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.28 – Obsidian and skin fixes (2026-12-23)
 - Owner design brief "Obsidian & the Feather Forge" (docs not yet split out); step 1: semantic selection colours in `internal/theme` (Selection/SelText via Finish, contrast-tested incl. a sweep), Obsidian preset with the brief's palette.
 - GUI: SetWindowSubclass on lists (header NM_CUSTOMDRAW text colour) and tab controls (own WM_PAINT while skinned, accent underline for the active pane); list custom draw sets selected-row colours (CDIS_SELECTED cleared, clrText/clrTextBk). Repaint on pane switch. **Not verified on Windows yet.**

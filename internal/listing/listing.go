@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -289,4 +290,32 @@ func LinkTarget(path string) string {
 		return ""
 	}
 	return strings.TrimPrefix(t, `\??\`)
+}
+
+// Match reports whether name passes a quick filter. The filter is
+// case-insensitive; "*" and "?" are wildcards (then the whole name must
+// match); without wildcards it is a plain "contains". Several filters can be
+// given separated by ";" – any of them may match. An empty filter matches all.
+func Match(name, filter string) bool {
+	filter = strings.TrimSpace(filter)
+	if filter == "" {
+		return true
+	}
+	n := strings.ToLower(name)
+	for _, f := range strings.Split(strings.ToLower(filter), ";") {
+		f = strings.TrimSpace(f)
+		if f == "" {
+			continue
+		}
+		if strings.ContainsAny(f, "*?") {
+			if ok, err := path.Match(f, n); err == nil && ok {
+				return true
+			}
+			continue
+		}
+		if strings.Contains(n, f) {
+			return true
+		}
+	}
+	return false
 }

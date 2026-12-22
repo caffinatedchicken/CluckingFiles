@@ -144,6 +144,8 @@ var texts = map[string][2]string{ // [en, da]
 	"bm.removed":        {"Bookmark removed: %s (the folder itself is not touched)", "Bogmærke fjernet: %s (selve mappen røres ikke)"},
 	"cfg.broken":        {"The settings file was damaged – it was kept as .broken and CluckingFiles started fresh.", "Indstillingsfilen var beskadiget – den er gemt som .broken, og CluckingFiles startede forfra."},
 	"cfg.savefail":      {"Could not save tabs and bookmarks", "Kunne ikke gemme faner og bogmærker"},
+	"filter.hint":       {"Type to filter (* and ? work, ; for several) · Enter/↓ to the list · Esc removes the filter", "Skriv for at filtrere (* og ? virker, ; for flere) · Enter/↓ til listen · Esc fjerner filteret"},
+	"filter.status":     {"Filter “%s”: %d of %d", "Filter “%s”: %d af %d"},
 	"menu.props":        {"Properties (coming)", "Egenskaber (kommer)"},
 	"err.notfound":      {"%s no longer exists – showing %s", "%s findes ikke længere – viser %s"},
 }

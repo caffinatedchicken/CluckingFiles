@@ -1,9 +1,14 @@
-**CluckingFiles 0.1.0-alpha.15 – tabs, history, bookmarks**
+**CluckingFiles 0.1.0-alpha.16 – quick filter**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.16 – quick filter (Ctrl+F)
+- **Ctrl+F** opens a filter field above the pane; the list shows only names that match while you type. Case-insensitive; `*` and `?` are wildcards (`*.mp4`), `;` gives several (`*.jpg;*.png`); without wildcards it means "contains".
+- **Enter / ↓** goes to the list with the filter kept; **Esc** removes it. Opening another folder starts unfiltered.
+- Status line: `Filter "…": 12 of 340`. F-keys and Ctrl+C/X work on what you see.
 
 ### New in alpha.15 – tabs, history, bookmarks
 - **Tabs** above each pane: **Ctrl+T** new tab (same folder), **Ctrl+W** close tab, **Ctrl+Tab / Ctrl+Shift+Tab** next/previous, or click a tab. Each tab remembers its folder and selected item.

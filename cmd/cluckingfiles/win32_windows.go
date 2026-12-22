@@ -116,6 +116,9 @@ const (
 	vkShift           = 0x10
 	vkC               = 0x43
 	vkH               = 0x48
+	vkF               = 0x46
+	vkReturn          = 0x0D
+	vkDown            = 0x28
 	mbIconInformation = 0x40
 	vkV               = 0x56
 	vkX               = 0x58

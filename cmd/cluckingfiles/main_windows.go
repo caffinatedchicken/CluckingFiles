@@ -24,7 +24,10 @@ type pane struct {
 	tabCtl      HWND
 	tabs        []*tabState
 	cur         int
-	ready       bool   // history starts after the first folder is shown
+	ready       bool            // history starts after the first folder is shown
+	all         []listing.Entry // the whole folder; entries is the filtered view
+	filter      string
+	filterEd    HWND
 	path        string // "" = drive list
 	entries     []listing.Entry
 }
@@ -92,6 +95,21 @@ func handleKey(h HWND, vk uintptr) bool {
 		setText(statusLbl, tr("copy.cancelling"))
 		return true
 	}
+	for _, q := range panes {
+		if q != nil && h == q.filterEd {
+			switch vk {
+			case vkEsc:
+				hideFilter(q)
+				applyFilter(q)
+				pSetFocus.Call(q.list)
+				return true
+			case vkReturn, vkDown:
+				pSetFocus.Call(q.list)
+				return true
+			}
+			return false
+		}
+	}
 	i := paneOf(h)
 	if i < 0 {
 		return false
@@ -120,6 +138,13 @@ func handleKey(h HWND, vk uintptr) bool {
 		return true
 	case vk == vkW && keyDown(vkCtrl):
 		closeTab(panes[i])
+		return true
+	case vk == vkF && keyDown(vkCtrl):
+		showFilter(panes[i])
+		return true
+	case vk == vkEsc && panes[i].filter != "":
+		hideFilter(panes[i])
+		applyFilter(panes[i])
 		return true
 	case vk == vkD && keyDown(vkCtrl):
 		bookmarkMenu(panes[i])
@@ -213,6 +238,16 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		return 0
 	case wmNotify:
 		return onNotify((*NMHDR)(unsafe.Pointer(lp)), lp)
+	case wmCommand:
+		if wp>>16 == 0x0300 { // EN_CHANGE
+			for _, q := range panes {
+				if q != nil && HWND(lp) == q.filterEd {
+					q.filter = getText(q.filterEd)
+					applyFilter(q)
+				}
+			}
+		}
+		return 0
 	case wmTimer:
 		if wp == copyTimer {
 			copyTick()
@@ -245,7 +280,7 @@ func makeFont() {
 func allControls() []HWND {
 	out := []HWND{statusLbl, hintLbl}
 	for _, p := range panes {
-		out = append(out, p.list, p.label, p.tabCtl)
+		out = append(out, p.list, p.label, p.tabCtl, p.filterEd)
 	}
 	return out
 }
@@ -262,6 +297,8 @@ func create(h HWND) {
 		p := &pane{}
 		p.tabCtl = child(h, "SysTabControl32", tcsFocusNever, 0, 400+i)
 		p.label = child(h, "STATIC", ssNoPrefix|ssCenterImage|ssPathEllipsis, 0, 100+i)
+		p.filterEd = child(h, "EDIT", esAutoHScr, wsExClientEdge, 600+i)
+		pShowWindow.Call(p.filterEd, 0)
 		p.list = child(h, "SysListView32", wsTabStop|lvsReport|lvsShowSelAlway|lvsOwnerData, wsExClientEdge, 200+i)
 		send(p.list, lvmSetExtStyle, 0, lvsExFullRow|lvsExDoubleBuf)
 		addColumn(p.list, 0, tr("col.name"), scale(300), false)
@@ -299,6 +336,7 @@ func layout(w, h int) {
 		x := gap + i*(half+gap)
 		move(p.tabCtl, x, gap, half, tabH)
 		move(p.label, x, gap+tabH, half, lblH)
+		move(p.filterEd, x, gap+tabH, half, lblH)
 		move(p.list, x, gap+tabH+lblH, half, listH)
 		fixed := scale(115) + scale(125) + scale(55) + scale(26)
 		send(p.list, lvmSetColumnWidth, 0, uintptr(max(scale(120), half-fixed)))
@@ -396,7 +434,12 @@ func navigate(p *pane, path, sel string) bool {
 		}
 	}
 	old := p.path
-	p.path, p.entries = path, es
+	if !strings.EqualFold(old, path) && p.filter != "" {
+		hideFilter(p) // a new folder starts unfiltered
+	}
+	p.path, p.all = path, es
+	es = filtered(p)
+	p.entries = es
 	afterNav(p, old)
 	send(p.list, lvmSetItemCount, uintptr(len(es)), 0)
 	pInvalidateRect.Call(p.list, 0, 1)
@@ -522,6 +565,9 @@ func updateStatus() {
 		}
 	}
 	s := fmt.Sprintf(tr("status"), dirs, files, listing.FormatSize(size))
+	if p.filter != "" {
+		s = fmt.Sprintf(tr("filter.status"), listing.Visible(p.filter), len(p.entries)-countUp(p.entries), len(p.all)-countUp(p.all)) + " · " + s
+	}
 	if n := int(send(p.list, lvmGetSelCount, 0, 0)); n > 1 {
 		s += " · " + fmt.Sprintf(tr("status.sel"), n)
 	}
@@ -1133,4 +1179,74 @@ func finishPurge(err error) {
 		}
 		msgBox(mainWnd, msg+"\n\n"+fmt.Sprintf(tr("purge.errors"), len(r.Errors))+list, tr("purge.title"), mbOK|mbIconWarning)
 	}
+}
+
+// ---- M2: quick filter (Ctrl+F) ----
+
+func countUp(es []listing.Entry) int {
+	if len(es) > 0 && es[0].Kind == listing.Up {
+		return 1
+	}
+	return 0
+}
+
+// filtered returns p.all reduced by the filter; ".." always stays.
+func filtered(p *pane) []listing.Entry {
+	if p.filter == "" {
+		return p.all
+	}
+	out := make([]listing.Entry, 0, len(p.all))
+	for _, e := range p.all {
+		if e.Kind == listing.Up || listing.Match(e.Name, p.filter) {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+func applyFilter(p *pane) {
+	sel := ""
+	if i := focused(p.list); i >= 0 && i < len(p.entries) {
+		sel = p.entries[i].Name
+	}
+	p.entries = filtered(p)
+	send(p.list, lvmSetItemCount, uintptr(len(p.entries)), 0)
+	pInvalidateRect.Call(p.list, 0, 1)
+	idx, found := 0, false
+	for j, e := range p.entries {
+		if e.Name == sel {
+			idx, found = j, true
+			break
+		}
+	}
+	if !found && p.filter != "" && countUp(p.entries) == 1 && len(p.entries) > 1 {
+		idx = 1 // first real match
+	}
+	if len(p.entries) > 0 {
+		selectOnly(p.list, idx)
+	}
+	updateStatus()
+}
+
+func showFilter(p *pane) {
+	pShowWindow.Call(p.label, 0)
+	pShowWindow.Call(p.filterEd, 5)
+	setText(p.filterEd, p.filter)
+	pSetFocus.Call(p.filterEd)
+	send(p.filterEd, emSetSel, 0, ^uintptr(0))
+	setText(statusLbl, tr("filter.hint"))
+}
+
+func hideFilter(p *pane) {
+	p.filter = ""
+	setText(p.filterEd, "")
+	pShowWindow.Call(p.filterEd, 0)
+	pShowWindow.Call(p.label, 5)
+}
+
+func getText(h HWND) string {
+	n, _, _ := pGetWindowTextLenW.Call(h)
+	buf := make([]uint16, n+1)
+	pGetWindowTextW.Call(h, uintptr(unsafe.Pointer(&buf[0])), n+1)
+	return syscall.UTF16ToString(buf)
 }

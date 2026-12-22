@@ -130,3 +130,26 @@ func TestLinkTarget(t *testing.T) {
 		t.Fatal("non-link should give empty target")
 	}
 }
+
+func TestMatch(t *testing.T) {
+	cases := []struct {
+		name, f string
+		want    bool
+	}{
+		{"Photo.JPG", "", true},
+		{"Photo.JPG", "photo", true},
+		{"Photo.JPG", "*.jpg", true},
+		{"Photo.JPG", "*.png", false},
+		{"Photo.JPG", "*.png;*.jpg", true},
+		{"report 2026.txt", "2026", true},
+		{"a.txt", "?.txt", true},
+		{"ab.txt", "?.txt", false},
+		{"Høne.mp3", "høne", true},
+		{"x", "[", false},
+	}
+	for _, c := range cases {
+		if got := Match(c.name, c.f); got != c.want {
+			t.Errorf("Match(%q, %q) = %v", c.name, c.f, got)
+		}
+	}
+}

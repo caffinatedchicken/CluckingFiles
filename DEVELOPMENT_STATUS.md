@@ -1,5 +1,10 @@
 # Development status
 
+## 0.1.0-alpha.16 – M2: quick filter (2026-12-22)
+- `listing.Match` (case-insensitive contains; `*`/`?` wildcards on the whole name via `path.Match`; `;` for alternatives; bad patterns never match) with tests incl. æøå. Pane keeps `all` and the filtered `entries`; `..` always stays; navigating to another folder clears the filter; refresh keeps it.
+- GUI: Ctrl+F shows an EDIT over the folder label, EN_CHANGE filters live, Enter/↓ to the list, Esc clears (in the field or in the list); status line shows "Filter: n of m".
+- **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.15 – M2: tabs, history, bookmarks (2026-12-22)
 - `internal/settings`: tabs per pane (path + selected item + active tab), bookmarks (case-insensitive no duplicates), per-tab history (50 steps, browser-style forward clearing). File next to the exe when writable, else `%APPDATA%\CluckingFiles`; saved via temp file + replace; damaged file kept as `.broken-<time>` and reported. Tests: round trip with æøå, broken file not trusted and not touched by Load, active index clamp, history.
 - GUI: SysTabControl32 above each pane (`TCS_FOCUSNEVER`, click switches), Ctrl+T / Ctrl+W / Ctrl+Tab / Ctrl+Shift+Tab, Alt+←/→ (WM_SYSKEYDOWN passed through for the arrows), Ctrl+D bookmark menu (numbered, add, remove submenu), missing folders open the nearest existing parent with a message; state saved on bookmark change, tab open/close and window close.

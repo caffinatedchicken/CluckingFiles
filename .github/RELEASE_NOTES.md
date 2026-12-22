@@ -1,9 +1,12 @@
-**CluckingFiles 0.1.0-alpha.22 – Skins**
+**CluckingFiles 0.1.0-alpha.23 – Skinned menu bar**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.23
+- With a skin on, the **menu bar** follows it too (owner-drawn top-level items, hover in the accent shade; Alt+letter still works). The drop-down menus keep Windows' own look; on Windows 11 a thin light line under the bar can remain – Windows draws it.
 
 ### New in alpha.22 – skins and language
 - Konfiguration → **Udseende**: Windows' farver, Lys, Mørk, Natugle, Hønsehus, Kul (høj kontrast) – and **Egen farve…**: pick one colour and the whole surface becomes shades of it. Text and accent are always kept readable (WCAG contrast is tested for the presets and a sweep of 4096 base colours).

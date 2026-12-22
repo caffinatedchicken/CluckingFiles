@@ -98,6 +98,8 @@ type menuEntry struct {
 
 func buildMenu(h HWND) {
 	menuBar, _, _ = pCreateMenu.Call()
+	menuTitles = nil
+	menuOwnerDrawn = curTheme != nil
 	add := func(title string, items []menuEntry) {
 		sub, _, _ := pCreatePopupMenu.Call()
 		for _, it := range items {
@@ -113,7 +115,7 @@ func buildMenu(h HWND) {
 			}
 			pAppendMenuW.Call(sub, flags, uintptr(it.id), uintptr(unsafe.Pointer(u16(text))))
 		}
-		pAppendMenuW.Call(menuBar, mfString|0x10, sub, uintptr(unsafe.Pointer(u16(tr(title))))) // MF_POPUP
+		addTopMenu(sub, tr(title))
 	}
 	add("mb.file", []menuEntry{
 		{cmdOpen, "m.open", true}, {cmdView, "m.view", true}, {cmdEdit, "m.edit", true}, {0, "-", false},

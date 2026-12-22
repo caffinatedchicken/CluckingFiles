@@ -301,6 +301,18 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		return 0
 	case wmNotify:
 		return onNotify((*NMHDR)(unsafe.Pointer(lp)), lp)
+	case wmMeasureItem:
+		if measureMenuItem((*MEASUREITEMSTRUCT)(unsafe.Pointer(lp))) {
+			return 1
+		}
+	case wmDrawItem:
+		if drawMenuItem((*DRAWITEMSTRUCT)(unsafe.Pointer(lp))) {
+			return 1
+		}
+	case wmMenuChar:
+		if r, ok := menuChar(wp, lp); ok {
+			return r
+		}
 	case wmCtlColorEdit, wmCtlColorStatic, wmCtlColorBtn:
 		if br, ok := ctlColor(msg, wp, HWND(lp)); ok {
 			return br

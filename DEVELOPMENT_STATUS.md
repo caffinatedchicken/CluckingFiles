@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.23 – skinned menu bar (2026-12-22)
+- Owner saw alpha.22 dark skin working (lists, labels, F-key bar, status, accent path); asked for the white menu bar to follow. Top-level items now MF_OWNERDRAW with WM_MEASUREITEM/WM_DRAWITEM, bar background via SetMenuInfo(MIM_BACKGROUND), WM_MENUCHAR for Alt+letter. Rebuilt when a skin is switched on/off. **Not verified on Windows yet.** The tab row is still light (next).
+
 ## CLUCKLINK Stage A (2026-12-22)
 - Owner brief received. Both repositories inspected; findings and a read-only CLUCKLINK v1 pipe proposal in docs/CLUCKLINK.md. No code. Key finding: Windows ssh.exe cannot use a proxy, so binding it in CLUCKIFY blocks it.
 

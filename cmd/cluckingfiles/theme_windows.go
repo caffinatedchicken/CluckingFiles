@@ -124,6 +124,7 @@ func applyTheme() {
 	}
 	pSetClassLongPtrW.Call(mainWnd, ^uintptr(9), cls) // GCLP_HBRBACKGROUND = -10
 	titleBar(t)
+	refreshMenuBar()
 	pRedrawWindow.Call(mainWnd, 0, 0, 0x1|0x4|0x80|0x400) // INVALIDATE|ERASE|ALLCHILDREN|FRAME
 }
 

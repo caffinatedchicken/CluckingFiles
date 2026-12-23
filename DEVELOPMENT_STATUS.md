@@ -1,5 +1,8 @@
 # Development status
 
+## Owner evidence 2026-12-23 – CLUCKIFY lamp with a real binding
+- alpha.38 locked by the owner to CLUCKIFY endpoint 127.0.0.1:3688 (profile bound to ProtonVPN, kill switch on, DoH via AdGuard DNS). The status lamp showed **"CLUCKIFY: aktiv · 1 bundet · 0 blokeret"** – lamp and service-pipe reading verified with a real binding. CLUCKAUDIT for the endpoint: loopback only, SOCKS5/HTTP, no interception, adapter binding and kill switch verified; kill-switch failure, DNS fail-closed, port and LAN restrictions simulated; forwarding assumed (honestly marked).
+
 ## 0.1.0-alpha.38 – fonts and text styles (2026-12-23)
 - Owner wishes for his test week: font, bold/italic per kind, selection colour (shadow later with Feather Forge).
 - Lists get their own font (settings list_font / list_font_pt, ChooseFontW with size limits) and bold/italic/bold-italic variants chosen per row in custom draw (folders bold unless no_bold_folders; hidden italic if italic_hidden). Own selection colour (ChooseColor) replaces the skin's, SelText re-checked by theme.Finish. Lists keep their font after DPI changes. **Not verified on Windows yet.**

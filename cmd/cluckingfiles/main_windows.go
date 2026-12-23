@@ -735,9 +735,10 @@ func updateStatus() {
 			dirs++
 		}
 	}
-	s := fmt.Sprintf(tr("status"), dirs, files, listing.FormatSize(size))
+	_, _, _ = dirs, files, size // counts are shown in the pane footers
+	s := ""
 	if p.filter != "" {
-		s = fmt.Sprintf(tr("filter.status"), listing.Visible(p.filter), len(p.entries)-countUp(p.entries), len(p.all)-countUp(p.all)) + " · " + s
+		s = fmt.Sprintf(tr("filter.status"), listing.Visible(p.filter), len(p.entries)-countUp(p.entries), len(p.all)-countUp(p.all))
 	}
 	updateFooters()
 	if i := focused(p.list); i >= 0 && i < len(p.entries) && p.entries[i].Kind == listing.Link {
@@ -1486,7 +1487,10 @@ func updateFooter(p *pane) {
 			selDirs++
 		}
 	}
-	if n > 0 {
+	switch {
+	case n > 0 && selDirs == n: // only folders: a size of "0 B" would mislead
+		s += " · " + fmt.Sprintf(tr("foot.seldironly"), n)
+	case n > 0:
 		s += " · " + fmt.Sprintf(tr("foot.sel"), n, listing.FormatSize(selSize))
 		if selDirs > 0 {
 			s += fmt.Sprintf(tr("foot.seldirs"), selDirs)

@@ -1,9 +1,13 @@
-**CluckingFiles 0.1.0-alpha.36 – FeatherBar glow**
+**CluckingFiles 0.1.0-alpha.37 – Footer polish**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.37
+- Footer: selecting only folders now says "markeret 1 mappe(r)" instead of a misleading "(0 B)".
+- The status line no longer repeats the active pane's counts (they are in its footer); it keeps messages, filter info and link targets.
 
 ### New in alpha.36 – FeatherBar
 - Toolbar buttons **light up softly in the accent colour when the mouse is over them**, with a thin accent line underneath; pressed is a step stronger.

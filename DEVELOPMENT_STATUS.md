@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.37 – footer polish (2026-12-23)
+- Owner screenshot of alpha.36 (Ghost Protocol): toolbar hover glow + tooltip "Flyt til anden rude (F6)", per-pane footers with each drive's free space – **footers, hover and Ghost Protocol verified on Windows.** Fixes from it: folder-only selection no longer shows "(0 B)"; Danish plural; status line no longer duplicates the footer counts.
+
 ## 0.1.0-alpha.36 – FeatherBar glow (2026-12-23)
 - Owner brief "Obsidian Cockpit & FeatherBar". Done now: hover state on toolbar buttons (button subclass, TrackMouseEvent/WM_MOUSELEAVE), accent-tinted fill + accent underline when hot/pressed; Obsidian palette updated to the brief. Already in place from earlier releases: glyph toolbar, grouped spacing, tooltips with keys, thin accent underline on the active tab, muted inactive tabs. Roadmap: Mini Deck, BAWK Pulse, toolbar customisation, tab close/lock, density presets. **Not verified on Windows yet.**
 

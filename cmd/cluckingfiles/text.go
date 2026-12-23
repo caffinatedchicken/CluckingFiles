@@ -299,6 +299,7 @@ var texts = map[string][2]string{ // [en, da]
 	"path.bad":            {"Cannot open %s", "Kan ikke åbne %s"},
 	"path.title":          {"Go to path", "Gå til sti"},
 	"m.toolbarshow":       {"Toolbar", "Værktøjslinje"},
+	"foot.seldironly":     {"selected %d folder(s)", "markeret %d mappe(r)"},
 	"menu.props":          {"Properties (coming)", "Egenskaber (kommer)"},
 	"err.notfound":        {"%s no longer exists – showing %s", "%s findes ikke længere – viser %s"},
 }

@@ -27,7 +27,7 @@ var Names = []string{"file", "folder", "folder-open", "drive", "server", "audio"
 var Sizes = []int{16, 24, 32, 48}
 
 var groups = map[string][]string{
-	"audio":   {"flac", "mp3", "wav", "ogg", "opus", "m4a", "m4b", "aac", "wma", "alac", "aiff", "aif", "ape", "dsf", "dff", "mka", "wv"},
+	"audio":   {"m3u", "m3u8", "pls", "flac", "mp3", "wav", "ogg", "opus", "m4a", "m4b", "aac", "wma", "alac", "aiff", "aif", "ape", "dsf", "dff", "mka", "wv"},
 	"video":   {"mp4", "mkv", "avi", "mov", "webm", "wmv", "m4v", "flv", "mpg", "mpeg", "ts", "m2ts", "3gp"},
 	"archive": {"zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst", "cab", "iso", "lz", "lzma"},
 	"code": {"go", "c", "h", "cpp", "hpp", "cc", "cs", "js", "mjs", "ts", "tsx", "jsx", "py", "rs", "java", "kt", "json",

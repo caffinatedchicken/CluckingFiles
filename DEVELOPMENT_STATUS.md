@@ -1,5 +1,9 @@
 # Development status
 
+## 0.1.0-alpha.35 – five bundled skins (2026-12-23)
+- Owner saw alpha.34 working on Windows: toolbar with glyphs, dimmer selection in the inactive pane. **Toolbar verified.**
+- Presets ghost, radioegg, crimson, cmd1998, porcelain from the brief's palette seeds; Muted chosen per skin; all pass TestPresetsReadable and TestSelectionReadable. Limitation: cmd1998's grey chrome needs a per-surface foreground (Window text ≠ Surface text) – planned. Playlists → audio glyph.
+
 ## 0.1.0-alpha.34 – toolbar (2026-12-23)
 - Owner-drawn BUTTONs (BS_OWNERDRAW, no tab stop) with BAWK Glyphs tinted for the skin (Window background), pressed state, tooltips (tooltips_class32, TTF_IDISHWND|TTF_SUBCLASS). Commands: existing ones only. Toggle Vis → Værktøjslinje (settings hide_toolbar). Icons rebuilt with the list glyphs on skin/DPI change. **Not verified on Windows yet.**
 

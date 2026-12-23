@@ -1,9 +1,14 @@
-**CluckingFiles 0.1.0-alpha.34 – Toolbar**
+**CluckingFiles 0.1.0-alpha.35 – Five new skins**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.35 – the bundled skins
+- Konfiguration → Udseende now also has **Ghost Protocol** (cyan), **Radioaktivt Æg** (green), **Crimson Coop** (coral), **Commander 1998** (navy and yellow) and **Porcelæn** (light) – from the owner's design brief. All pass the same readability tests as the others (text 4.5:1, accent and dim text 3:1, selected rows 4.5:1).
+- Commander 1998 uses a deeper navy instead of the brief's grey chrome for now: a grey bar needs its own text colour, which comes with the next skin step.
+- Playlists (.m3u, .m3u8, .pls) get the audio icon.
 
 ### New in alpha.34 – toolbar with BAWK Glyphs
 - A row of flat buttons under the menu: refresh · new folder, copy, move, delete · search, compare, bookmarks · terminal, SSH servers. Each has a tooltip with its key. They only run the same commands as the menus.

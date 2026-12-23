@@ -30,6 +30,15 @@ var Presets = []Theme{
 	// Obsidian (owner design 2026-12-23): graphite with antique gold.
 	{Key: "obsidian", Window: 0x101319, Surface: 0x171C24, Text: 0xD1D8E1, Muted: 0x9DAAB9, Accent: 0xD9B36B, Dark: true,
 		Selection: 0x423827, SelText: 0xEFC981},
+	// The owner's bundled skins (palette seeds from the Obsidian brief).
+	{Key: "ghost", Window: 0x0B151B, Surface: 0x0F1C23, Text: 0xC0D8DF, Muted: 0x7F9AA3, Accent: 0x60D6E5, Dark: true},
+	{Key: "radioegg", Window: 0x0C120C, Surface: 0x101710, Text: 0xB9D1B3, Muted: 0x7E977A, Accent: 0x8DE95A, Dark: true},
+	{Key: "crimson", Window: 0x1A1216, Surface: 0x20171C, Text: 0xDFC8C8, Muted: 0xA58E8F, Accent: 0xD68C76, Dark: true},
+	// Commander 1998: navy panels and yellow accent. The brief's grey chrome
+	// needs a separate text colour per surface – until then the chrome is a
+	// deeper navy.
+	{Key: "cmd1998", Window: 0x0D1348, Surface: 0x151D64, Text: 0xE3E5FF, Muted: 0xA9AEDB, Accent: 0xFFDF69, Dark: true},
+	{Key: "porcelain", Window: 0xD0D2CF, Surface: 0xE9E9E5, Text: 0x343B40, Muted: 0x5E666B, Accent: 0x496E83},
 	{Key: "light", Window: 0xF3F1EC, Surface: 0xFFFFFF, Text: 0x1E1E1E, Muted: 0x6B6760, Accent: 0x8A5A00},
 	{Key: "dark", Window: 0x202124, Surface: 0x2A2B2F, Text: 0xE8E6E3, Muted: 0x9A9893, Accent: 0xF2B84B, Dark: true},
 	{Key: "nightowl", Window: 0x0F1626, Surface: 0x152036, Text: 0xD9E2F2, Muted: 0x8492AA, Accent: 0x7FB2FF, Dark: true},

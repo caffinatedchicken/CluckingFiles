@@ -294,7 +294,7 @@ var texts = map[string][2]string{ // [en, da]
 	"cmp.status":          {"Compare: %d selected left, %d selected right.", "Sammenligning: %d markeret til venstre, %d til højre."},
 	"foot.count":          {"%d files (%s), %d folders", "%d filer (%s), %d mapper"},
 	"foot.sel":            {"selected %d (%s)", "markeret %d (%s)"},
-	"foot.seldirs":        {" incl. %d folders", " heraf %d mapper"},
+	"foot.seldirs":        {" incl. %d folder(s)", " heraf %d mappe(r)"},
 	"path.hint":           {"Type or paste a path, Enter to go, Esc to cancel. A file path opens its folder with the file selected.", "Skriv eller indsæt en sti, Enter for at gå dertil, Esc for at fortryde. En filsti åbner mappen med filen markeret."},
 	"path.bad":            {"Cannot open %s", "Kan ikke åbne %s"},
 	"path.title":          {"Go to path", "Gå til sti"},

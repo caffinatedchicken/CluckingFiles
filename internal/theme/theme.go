@@ -28,7 +28,8 @@ const Custom = "custom"
 // Presets, in menu order. All original colours – nothing copied.
 var Presets = []Theme{
 	// Obsidian (owner design 2026-12-23): graphite with antique gold.
-	{Key: "obsidian", Window: 0x101319, Surface: 0x171C24, Text: 0xD1D8E1, Muted: 0x9DAAB9, Accent: 0xD9B36B, Dark: true,
+	// Obsidian, palette from the owner's "Obsidian Cockpit" brief.
+	{Key: "obsidian", Window: 0x101217, Surface: 0x141920, Text: 0xC7D0DC, Muted: 0x9DAAB9, Accent: 0xD9B36B, Dark: true,
 		Selection: 0x423827, SelText: 0xEFC981},
 	// The owner's bundled skins (palette seeds from the Obsidian brief).
 	{Key: "ghost", Window: 0x0B151B, Surface: 0x0F1C23, Text: 0xC0D8DF, Muted: 0x7F9AA3, Accent: 0x60D6E5, Dark: true},

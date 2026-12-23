@@ -1,5 +1,8 @@
 # Development status
 
+## 0.1.0-alpha.36 – FeatherBar glow (2026-12-23)
+- Owner brief "Obsidian Cockpit & FeatherBar". Done now: hover state on toolbar buttons (button subclass, TrackMouseEvent/WM_MOUSELEAVE), accent-tinted fill + accent underline when hot/pressed; Obsidian palette updated to the brief. Already in place from earlier releases: glyph toolbar, grouped spacing, tooltips with keys, thin accent underline on the active tab, muted inactive tabs. Roadmap: Mini Deck, BAWK Pulse, toolbar customisation, tab close/lock, density presets. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.35 – five bundled skins (2026-12-23)
 - Owner saw alpha.34 working on Windows: toolbar with glyphs, dimmer selection in the inactive pane. **Toolbar verified.**
 - Presets ghost, radioegg, crimson, cmd1998, porcelain from the brief's palette seeds; Muted chosen per skin; all pass TestPresetsReadable and TestSelectionReadable. Limitation: cmd1998's grey chrome needs a per-surface foreground (Window text ≠ Surface text) – planned. Playlists → audio glyph.

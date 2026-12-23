@@ -1,9 +1,14 @@
-**CluckingFiles 0.1.0-alpha.35 – Five new skins**
+**CluckingFiles 0.1.0-alpha.36 – FeatherBar glow**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.36 – FeatherBar
+- Toolbar buttons **light up softly in the accent colour when the mouse is over them**, with a thin accent line underneath; pressed is a step stronger.
+- **Obsidian** uses the palette from the owner's "Obsidian Cockpit" brief (header #101217, panels #141920, text #C7D0DC, antique gold).
+- MANTRA Mini Deck and BAWK Pulse are written into the roadmap – they wait for CLUCKLINK.
 
 ### New in alpha.35 – the bundled skins
 - Konfiguration → Udseende now also has **Ghost Protocol** (cyan), **Radioaktivt Æg** (green), **Crimson Coop** (coral), **Commander 1998** (navy and yellow) and **Porcelæn** (light) – from the owner's design brief. All pass the same readability tests as the others (text 4.5:1, accent and dim text 3:1, selected rows 4.5:1).

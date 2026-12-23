@@ -1,6 +1,7 @@
 package main
 
 import (
+	"syscall"
 	"unsafe"
 
 	"github.com/caffinatedchicken/CluckingFiles/internal/icons"
@@ -20,6 +21,7 @@ type toolButton struct {
 	gapL  bool   // a little space before (group separator)
 	hwnd  HWND
 	icon  uintptr
+	hot   bool // mouse over the button
 }
 
 var (
@@ -35,9 +37,11 @@ var (
 		{cmd: cmdTerminal, glyph: "terminal", tip: "m.terminal", gapL: true},
 		{cmd: cmdSSH, glyph: "server", tip: "m.ssh"},
 	}
-	tooltip     HWND
-	toolIconPx  int
-	pDrawIconEx = user32.NewProc("DrawIconEx")
+	tooltip          HWND
+	toolIconPx       int
+	pDrawIconEx      = user32.NewProc("DrawIconEx")
+	pTrackMouseEvent = user32.NewProc("TrackMouseEvent")
+	toolSubclassCB   = syscall.NewCallback(toolSubclass)
 )
 
 const odtButton = 4
@@ -59,6 +63,9 @@ func createToolbar(h HWND) {
 		0x80000000|0x1|0x2, 0x80000000, 0x80000000, 0x80000000, 0x80000000, h, 0, 0, 0) // WS_EX_TOPMOST; WS_POPUP|TTS_ALWAYSTIP|TTS_NOPREFIX
 	for _, b := range toolbar {
 		b.hwnd = child(h, "BUTTON", 0xB, 0, b.cmd) // BS_OWNERDRAW, no tab stop: the keyboard stays in the lists
+		if pSetWindowSubclass.Find() == nil {
+			pSetWindowSubclass.Call(b.hwnd, toolSubclassCB, 3, 0)
+		}
 		if tooltip != 0 {
 			text := tr(b.tip)
 			for i, r := range text { // drop the menu's "\tKey" part, keep the key as a hint
@@ -160,26 +167,68 @@ func drawToolButton(d *DRAWITEMSTRUCT) bool {
 	if tb == nil {
 		return false
 	}
-	var bg uint32
+	var bg, glow uint32
+	pressed := d.ItemState&0x1 != 0 // ODS_SELECTED
 	if t := curTheme; t != nil {
-		bg = t.Window
-		if d.ItemState&0x1 != 0 { // ODS_SELECTED (pressed)
-			bg = theme.Mix(t.Window, t.Accent, 0.30)
-		}
+		bg, glow = t.Window, t.Accent
 	} else {
 		c, _, _ := pGetSysColor.Call(15)
-		bg = theme.FromCOLORREF(uint32(c))
-		if d.ItemState&0x1 != 0 {
-			bg = theme.Mix(bg, 0x000000, 0.15)
-		}
+		h, _, _ := pGetSysColor.Call(13) // COLOR_HIGHLIGHT
+		bg, glow = theme.FromCOLORREF(uint32(c)), theme.FromCOLORREF(uint32(h))
 	}
-	br, _, _ := pCreateSolidBrush.Call(uintptr(theme.COLORREF(bg)))
+	fill := bg
+	switch {
+	case pressed:
+		fill = theme.Mix(bg, glow, 0.32)
+	case tb.hot:
+		fill = theme.Mix(bg, glow, 0.14)
+	}
+	br, _, _ := pCreateSolidBrush.Call(uintptr(theme.COLORREF(fill)))
 	pFillRect.Call(d.HDC, uintptr(unsafe.Pointer(&d.Rc)), br)
 	pDeleteObject.Call(br)
+	if tb.hot || pressed { // thin accent line under the button: the "glow"
+		u := d.Rc
+		u[1] = u[3] - int32(scale(2))
+		lb, _, _ := pCreateSolidBrush.Call(uintptr(theme.COLORREF(theme.Mix(bg, glow, 0.8))))
+		pFillRect.Call(d.HDC, uintptr(unsafe.Pointer(&u)), lb)
+		pDeleteObject.Call(lb)
+	}
 	if tb.icon != 0 {
 		w, h := int(d.Rc[2]-d.Rc[0]), int(d.Rc[3]-d.Rc[1])
 		pDrawIconEx.Call(d.HDC, uintptr(int(d.Rc[0])+(w-toolIconPx)/2), uintptr(int(d.Rc[1])+(h-toolIconPx)/2),
 			tb.icon, uintptr(toolIconPx), uintptr(toolIconPx), 0, 0, 3) // DI_NORMAL
 	}
 	return true
+}
+
+type trackMouse struct {
+	Size  uint32
+	Flags uint32
+	Hwnd  HWND
+	Hover uint32
+}
+
+// toolSubclass notices the mouse entering and leaving a button (WM_MOUSEMOVE
+// + TrackMouseEvent → WM_MOUSELEAVE) so it can be drawn "hot".
+func toolSubclass(h HWND, msg uint32, wp, lp, id, ref uintptr) uintptr {
+	switch msg {
+	case 0x0200: // WM_MOUSEMOVE
+		for _, b := range toolbar {
+			if b.hwnd == h && !b.hot {
+				b.hot = true
+				tm := trackMouse{Flags: 0x2, Hwnd: h} // TME_LEAVE
+				tm.Size = uint32(unsafe.Sizeof(tm))
+				pTrackMouseEvent.Call(uintptr(unsafe.Pointer(&tm)))
+				pInvalidateRect.Call(h, 0, 0)
+			}
+		}
+	case 0x02A3: // WM_MOUSELEAVE
+		for _, b := range toolbar {
+			if b.hwnd == h && b.hot {
+				b.hot = false
+				pInvalidateRect.Call(h, 0, 0)
+			}
+		}
+	}
+	return defSub(h, msg, wp, lp)
 }

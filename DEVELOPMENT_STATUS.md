@@ -1,5 +1,9 @@
 # Development status
 
+## 0.1.0-alpha.38 – fonts and text styles (2026-12-23)
+- Owner wishes for his test week: font, bold/italic per kind, selection colour (shadow later with Feather Forge).
+- Lists get their own font (settings list_font / list_font_pt, ChooseFontW with size limits) and bold/italic/bold-italic variants chosen per row in custom draw (folders bold unless no_bold_folders; hidden italic if italic_hidden). Own selection colour (ChooseColor) replaces the skin's, SelText re-checked by theme.Finish. Lists keep their font after DPI changes. **Not verified on Windows yet.**
+
 ## 0.1.0-alpha.37 – footer polish (2026-12-23)
 - Owner screenshot of alpha.36 (Ghost Protocol): toolbar hover glow + tooltip "Flyt til anden rude (F6)", per-pane footers with each drive's free space – **footers, hover and Ghost Protocol verified on Windows.** Fixes from it: folder-only selection no longer shows "(0 B)"; Danish plural; status line no longer duplicates the footer counts.
 

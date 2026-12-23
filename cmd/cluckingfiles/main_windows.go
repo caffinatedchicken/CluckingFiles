@@ -318,6 +318,7 @@ func wndProc(h HWND, msg uint32, wp, lp uintptr) uintptr {
 		for _, c := range allControls() {
 			send(c, wmSetFont, font, 1)
 		}
+		makeBoldFont() // the lists keep their own font
 		r := (*[4]int32)(unsafe.Pointer(lp))
 		pSetWindowPos.Call(h, 0, uintptr(r[0]), uintptr(r[1]), uintptr(r[2]-r[0]), uintptr(r[3]-r[1]), 0x14) // NOZORDER|NOACTIVATE
 		return 0
@@ -448,6 +449,7 @@ func create(h HWND) {
 		home = `C:\`
 	}
 	loadState([2]string{home, `C:\`})
+	makeBoldFont() // the list font from settings
 	updateMenuChecks()
 	applyTheme()
 	setActive(0)

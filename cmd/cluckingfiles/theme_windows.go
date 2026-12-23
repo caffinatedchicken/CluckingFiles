@@ -45,6 +45,11 @@ const (
 	cmdLangAuto      = 1960
 	cmdLangDa        = 1961
 	cmdLangEn        = 1962
+	cmdListFont      = 1970
+	cmdBoldFolders   = 1971
+	cmdItalicHidden  = 1972
+	cmdSelColor      = 1973
+	cmdSelColorReset = 1974
 )
 
 type CHOOSECOLORW struct {
@@ -79,6 +84,10 @@ func setTheme(h HWND, name string) {
 
 func applyTheme() {
 	t := theme.Resolve(cfg.Theme, cfg.ThemeBase)
+	if t != nil && cfg.SelColor != 0 { // the user's own selection colour, kept readable
+		t.Selection, t.SelText = cfg.SelColor&0xFFFFFF, t.Text
+		t.Finish()
+	}
 	curTheme = t
 	for _, b := range []*uintptr{&winBrush, &surfBrush} {
 		if *b != 0 {
@@ -205,6 +214,32 @@ func themeCommand(id int) bool {
 			return true // cancelled: nothing changes
 		}
 		cfg.Theme, cfg.ThemeBase = theme.Custom, theme.FromCOLORREF(cc.Result)
+	case id == cmdListFont:
+		pickListFont()
+		return true
+	case id == cmdBoldFolders:
+		cfg.NoBoldFolders = !cfg.NoBoldFolders
+	case id == cmdItalicHidden:
+		cfg.ItalicHidden = !cfg.ItalicHidden
+	case id == cmdSelColor:
+		cc := CHOOSECOLORW{Owner: mainWnd, Custom: &customColors, Flags: 0x1 | 0x2}
+		cc.Size = uint32(unsafe.Sizeof(cc))
+		start := cfg.SelColor
+		if start == 0 && curTheme != nil {
+			start = curTheme.Selection
+		}
+		cc.Result = theme.COLORREF(start)
+		r, _, _ := pChooseColorW.Call(uintptr(unsafe.Pointer(&cc)))
+		focusActive()
+		if r == 0 {
+			return true
+		}
+		cfg.SelColor = theme.FromCOLORREF(cc.Result)
+		if cfg.SelColor == 0 {
+			cfg.SelColor = 0x010101 // pure black: 0 means "the skin's own"
+		}
+	case id == cmdSelColorReset:
+		cfg.SelColor = 0
 	case id >= cmdLangAuto && id <= cmdLangEn:
 		cfg.Lang = []string{"", "da", "en"}[id-cmdLangAuto]
 		saveState()
@@ -228,6 +263,14 @@ func themeMenu() uintptr {
 	}
 	pAppendMenuW.Call(sub, mfSeparator, 0, 0)
 	pAppendMenuW.Call(sub, mfString, cmdThemeCustom, uintptr(unsafe.Pointer(u16(tr("theme.custom")))))
+	pAppendMenuW.Call(sub, mfSeparator, 0, 0)
+	for _, it := range []struct {
+		id  int
+		key string
+	}{{cmdListFont, "txt.font"}, {cmdBoldFolders, "txt.boldfolders"}, {cmdItalicHidden, "txt.italichidden"},
+		{cmdSelColor, "txt.selcolor"}, {cmdSelColorReset, "txt.selreset"}} {
+		pAppendMenuW.Call(sub, mfString, uintptr(it.id), uintptr(unsafe.Pointer(u16(tr(it.key)))))
+	}
 	return sub
 }
 
@@ -248,6 +291,9 @@ func themeMenuChecks(check func(int, bool)) {
 		check(cmdThemeBase+i, cur == k)
 	}
 	check(cmdThemeCustom, cur == theme.Custom)
+	check(cmdBoldFolders, !cfg.NoBoldFolders)
+	check(cmdItalicHidden, cfg.ItalicHidden)
+	check(cmdSelColorReset, cfg.SelColor == 0)
 	for i, l := range []string{"", "da", "en"} {
 		check(cmdLangAuto+i, cfg.Lang == l)
 	}

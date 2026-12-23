@@ -1,9 +1,15 @@
-**CluckingFiles 0.1.0-alpha.37 – Footer polish**
+**CluckingFiles 0.1.0-alpha.38 – Fonts and text styles**
 
 Download `CluckingFiles.exe` and run it. No installer, no admin rights, no network, no telemetry.
 Windows SmartScreen may warn because the file is not code-signed: *More info → Run anyway*. Check the download against `CluckingFiles.exe.sha256`.
 
 Try it on a test folder first.
+
+### New in alpha.38 – your own text look (Konfiguration → Udseende)
+- **Skrifttype i listerne…** – Windows' font dialog: any installed font and size (6–36 pt) for the file lists.
+- **Mapper med fed** (on by default) and **Skjulte filer i kursiv** (off by default) – can be combined.
+- **Egen markeringsfarve…** – pick the colour of selected rows (with a skin); the text on it is kept readable automatically. **Skinnets markeringsfarve** goes back.
+- All remembered. Text shadow and per-element styling come with Feather Forge.
 
 ### New in alpha.37
 - Footer: selecting only folders now says "markeret 1 mappe(r)" instead of a misleading "(0 B)".

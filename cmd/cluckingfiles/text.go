@@ -300,6 +300,11 @@ var texts = map[string][2]string{ // [en, da]
 	"path.title":          {"Go to path", "Gå til sti"},
 	"m.toolbarshow":       {"Toolbar", "Værktøjslinje"},
 	"foot.seldironly":     {"selected %d folder(s)", "markeret %d mappe(r)"},
+	"txt.font":            {"List font…", "Skrifttype i listerne…"},
+	"txt.boldfolders":     {"Folders in bold", "Mapper med fed"},
+	"txt.italichidden":    {"Hidden files in italic", "Skjulte filer i kursiv"},
+	"txt.selcolor":        {"Own selection colour… (with a skin)", "Egen markeringsfarve… (med skin)"},
+	"txt.selreset":        {"The skin's selection colour", "Skinnets markeringsfarve"},
 	"menu.props":          {"Properties (coming)", "Egenskaber (kommer)"},
 	"err.notfound":        {"%s no longer exists – showing %s", "%s findes ikke længere – viser %s"},
 }

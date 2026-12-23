@@ -43,6 +43,12 @@ type Settings struct {
 	// integration
 	HideCluckify bool `json:"hide_cluckify,omitempty"`
 	HideToolbar  bool `json:"hide_toolbar,omitempty"`
+	// list text
+	ListFont      string `json:"list_font,omitempty"`    // "" = Segoe UI
+	ListFontPt    int    `json:"list_font_pt,omitempty"` // 0 = 9 pt
+	NoBoldFolders bool   `json:"no_bold_folders,omitempty"`
+	ItalicHidden  bool   `json:"italic_hidden,omitempty"`
+	SelColor      uint32 `json:"sel_color,omitempty"` // 0xRRGGBB; 0 = the skin's own
 	// SSH bookmarks (no passwords, ever)
 	Servers []servers.Server `json:"servers,omitempty"`
 }

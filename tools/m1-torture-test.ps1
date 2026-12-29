@@ -349,7 +349,11 @@ function Test-Cancel {
 function Test-Kill {
   if (-not $Other) {
     Say "`n  T7 kræver et andet drev (USB-stik, anden disk – eller et midlertidigt virtuelt drev)." 'Cyan'
-    $script:Other = Read-Host "  Skriv drevet, fx E:\ (tom = intet andet drev)"
+    $script:Other = Read-Host "  Skriv et drev, der findes (tom = intet andet drev – så kan jeg lave et virtuelt)"
+  }
+  if ($script:Other -and -not (Test-Path -LiteralPath ([IO.Path]::GetPathRoot($script:Other)))) {
+    Say "  Drevet $($script:Other) findes ikke på denne pc." 'Yellow'
+    $script:Other = ''
   }
   if (-not $script:Other) {
     $mb = [math]::Max(1024, $Payload * 2 + 512)

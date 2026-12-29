@@ -382,7 +382,11 @@ function Test-Kill {
       Result 'T7' 'dræbt midt i flytning' 'SKIPPED' 'virtuelt drev kræver administrator'; return
     }
     Say "  Laver det virtuelle drev …"
-    $script:Other = New-TestVhd $mb
+    try { $script:Other = New-TestVhd $mb }
+    catch {
+      # could not be run here – that is not a CluckingFiles result
+      Result 'T7' 'dræbt midt i flytning' 'SKIPPED' ("virtuelt drev ikke muligt her: " + $_.Exception.Message); $script:Other = ''; return
+    }
     Say "  Det virtuelle drev er $($script:Other)" 'Green'
   }
   if ([IO.Path]::GetPathRoot($script:Other) -eq [IO.Path]::GetPathRoot($Root)) {

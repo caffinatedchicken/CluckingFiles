@@ -229,9 +229,10 @@ function Test-Names {
   $missing = @($before.Keys | Where-Object { -not $after.ContainsKey($_) -or $after[$_] -ne $before[$_] })
   if ($missing.Count -eq 0) { Result 'T2' 'svære navne' 'PASS' 'æøå, emoji, RLO, NUL.txt og "trailing dot." kom frem med samme indhold' }
   else { Result 'T2' 'svære navne' 'FAIL' ("mangler/afviger: " + ($missing -join ', ')) }
-  Wait "T2b Kopiér 'names' én gang til, så der opstår en konflikt. Se på konfliktdialogen, og vælg 'Spring over'"
-  $r = Ask "Viste dialogen RLO-navnet med en markering, så det IKKE lignede 'invoiceexe.txt'?"
-  Result 'T2b' 'RLO i konfliktdialog' ($(if ($r) {'PASS'} else {'FAIL'})) $(if ($r) {'navnet var markeret'} else {'navnet blev vist forfalsket'})
+  # The conflict dialog lists only the top-level items in conflict ("names"), so the spoofed file is checked in the list.
+  Wait "T2b Gå ind i mappen 'names' i højre rude, og find filen, der starter med 'invoice'"
+  $r = Ask "Står den som 'invoice⟦202e⟧txt.exe' (markeret), og IKKE som 'invoiceexe.txt'?"
+  Result 'T2b' 'RLO i fillisten' ($(if ($r) {'PASS'} else {'FAIL'})) $(if ($r) {'det skjulte retningstegn blev vist'} else {'navnet blev vist forfalsket'})
 }
 
 function Test-Junction {
@@ -285,8 +286,12 @@ function Test-Locked {
   if ((Exists $file) -and ((Hash $file) -eq $h)) { Result 'T5b' 'låst fil – intakt' 'PASS' 'locked.bin ligger stadig ved kilden, uændret' }
   elseif (Exists (Join-Path $T 'locked\locked.bin')) { Result 'T5b' 'låst fil – intakt' 'MANUAL' 'locked.bin ligger ved målet – valgte du Spring over?' }
   else { Result 'T5b' 'låst fil – intakt' 'FAIL' 'locked.bin findes ingen af stederne' }
+  # Same drive: a folder move is one rename – all or nothing. Only a split (1 of 2) would be wrong.
   $free = @('free-1.txt','free-2.txt' | Where-Object { Exists (Join-Path $T "locked\$_") }).Count
-  Result 'T5c' 'låst fil – resten' ($(if ($free -eq 2) {'PASS'} else {'MANUAL'})) "$free af 2 frie filer kom frem"
+  $atSource = @('free-1.txt','free-2.txt' | Where-Object { Exists (Join-Path $lk $_) }).Count
+  if ($free + $atSource -ne 2) { Result 'T5c' 'låst fil – resten' 'FAIL' "frie filer: $free ved målet, $atSource ved kilden – én mangler" }
+  elseif ($free -eq 1)     { Result 'T5c' 'låst fil – resten' 'FAIL' 'mappen blev delt: 1 fri fil flyttet, 1 blev' }
+  else { Result 'T5c' 'låst fil – resten' 'PASS' $(if ($free -eq 2) {'de 2 frie filer blev flyttet'} else {'alt eller intet: mappen blev samlet ved kilden (én omdøbning)'}) }
 }
 
 function Test-Cancel {

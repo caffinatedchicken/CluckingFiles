@@ -1,7 +1,7 @@
 # Development status
 
 ## M1 torture test script (2026-12-29)
-- Owner has used alpha.38 daily since 2026-12-23 without problems. To verify the M1 promise properly, `tools/m1-torture-test.ps1` + docs/M1_TORTURE_TEST.md: builds long paths, hard names, junctions, a junction loop, a locked file, a 1 GB file, a 600 MB payload and a 100 000-file folder, and checks each result with SHA-256. Covers M1b plan cases 6–12, 16, 17. **Script written and syntax-checked; not run on Windows yet.**
+- Owner has used alpha.38 daily since 2026-12-23 without problems. To verify the M1 promise properly, `tools/m1-torture-test.ps1` + docs/M1_TORTURE_TEST.md: builds long paths, hard names, junctions, a junction loop, a locked file, a 1 GB file, a 600 MB payload and a 100 000-file folder, and checks each result with SHA-256. Covers M1b plan cases 6–12, 16, 17. Script written and syntax-checked. **First run in Windows Sandbox (owner, 22:30):** T1 reported FAIL three times although CluckingFiles had copied the folder correctly – a bug in the script, not in CluckingFiles: the loop variable `$t` overwrote the target path `$T` (PowerShell variable names ignore case). Fixed; the first result file keeps the three false FAILs.
 
 ## Owner evidence 2026-12-23 – CLUCKIFY lamp with a real binding
 - alpha.38 locked by the owner to CLUCKIFY endpoint 127.0.0.1:3688 (profile bound to ProtonVPN, kill switch on, DoH via AdGuard DNS). The status lamp showed **"CLUCKIFY: aktiv · 1 bundet · 0 blokeret"** – lamp and service-pipe reading verified with a real binding. CLUCKAUDIT for the endpoint: loopback only, SOCKS5/HTTP, no interception, adapter binding and kill switch verified; kill-switch failure, DNS fail-closed, port and LAN restrictions simulated; forwarding assumed (honestly marked).

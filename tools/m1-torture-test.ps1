@@ -373,12 +373,13 @@ $tests = @(
   @{ Id='T9'; Name='Papirkurv';                      Run={ Test-Recycle } }
 )
 
-foreach ($t in $tests) {
-  Say "`n=== $($t.Id) – $($t.Name) ===" 'Cyan'
-  if (-not (Ask "Kør $($t.Id)?")) { Result $t.Id $t.Name 'SKIPPED' 'fravalgt'; continue }
+# NB: PowerShell variable names ignore case – the loop variable must not be $t ($T is the target folder).
+foreach ($test in $tests) {
+  Say "`n=== $($test.Id) – $($test.Name) ===" 'Cyan'
+  if (-not (Ask "Kør $($test.Id)?")) { Result $test.Id $test.Name 'SKIPPED' 'fravalgt'; continue }
   do {
-    try { & $t.Run } catch { Result $t.Id $t.Name 'FAIL' ("scriptfejl: " + $_.Exception.Message) }
-  } while (Ask "Kør $($t.Id) igen? (det første forsøg står stadig i rapporten)")
+    try { & $test.Run } catch { Result $test.Id $test.Name 'FAIL' ("scriptfejl: " + $_.Exception.Message) }
+  } while (Ask "Kør $($test.Id) igen? (det første forsøg står stadig i rapporten)")
 }
 
 # ---------- end ------------------------------------------------------------------

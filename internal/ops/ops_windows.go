@@ -2,7 +2,7 @@ package ops
 
 import (
 	"errors"
-	"strings"
+	"github.com/caffinatedchicken/CluckingFiles/internal/winpath"
 	"syscall"
 	"unsafe"
 )
@@ -33,17 +33,10 @@ func renameNoReplace(src, dst string, caseOnly bool) error {
 	return e
 }
 
-// long adds the \\?\ prefix to long absolute paths so they work even where
-// the long-path setting is off. Short paths are left as they are.
-func long(p string) string {
-	if len(p) < 240 || strings.HasPrefix(p, `\\?\`) {
-		return p
-	}
-	if strings.HasPrefix(p, `\\`) {
-		return `\\?\UNC\` + p[2:]
-	}
-	return `\\?\` + p
-}
+// long returns the verbatim (\\?\) form of p when Windows' normal path
+// parsing would break it: long paths, and names ending with a dot or a space
+// (see internal/winpath). Other paths are left as they are.
+func long(p string) string { return winpath.Verbatim(p) }
 
 // ERROR_NOT_SAME_DEVICE: the rename would cross drives.
 func isCrossDevice(err error) bool { return errors.Is(err, syscall.Errno(17)) }

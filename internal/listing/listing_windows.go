@@ -2,6 +2,7 @@ package listing
 
 import (
 	"errors"
+	"github.com/caffinatedchicken/CluckingFiles/internal/winpath"
 	"io/fs"
 	"os"
 	"strings"
@@ -74,18 +75,9 @@ func linkIsDir(path string, info fs.FileInfo) bool {
 	return err == nil && t.IsDir()
 }
 
-// longPath adds the \\?\ prefix so paths longer than 260 characters work
-// (ARCHITECTURE AD-5). Go's os package also does this, but explicitly is
-// clearer for UNC paths.
-func longPath(p string) string {
-	if strings.HasPrefix(p, `\\?\`) || len(p) < 240 {
-		return p
-	}
-	if strings.HasPrefix(p, `\\`) {
-		return `\\?\UNC\` + p[2:]
-	}
-	return `\\?\` + p
-}
+// longPath returns the verbatim (\\?\) form of p for long paths and names
+// ending with a dot or a space (ARCHITECTURE AD-5, internal/winpath).
+func longPath(p string) string { return winpath.Verbatim(p) }
 
 // Drives returns the drive list (the view above every root).
 func Drives() []Entry {

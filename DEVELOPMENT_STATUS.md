@@ -1,5 +1,9 @@
 # Development status
 
+## 0.1.0-alpha.39 – names ending with a dot or a space (2026-12-29)
+- **Found by the M1 torture test, T2 (owner, Windows Sandbox, alpha.38):** copying the `names` folder copied 4 of 5 files; `trailing dot.` failed with *"CreateFile … The system cannot find the file specified"*. CluckingFiles reported it clearly and lost nothing, but M1b plan case #9 promised such names would work. Cause: the verbatim `\\?\` prefix was only added to paths of 240+ characters, and Windows' normal path parsing strips a trailing dot or space.
+- New `internal/winpath.Verbatim`, used by both `ops.long` and `listing.longPath`: verbatim form also when any name ends with a dot or a space; only for absolute, clean paths. Unit test on every platform; Windows test copies "trailing dot." and "space at end " (CI windows-latest). **Not verified on Windows yet – re-run torture test T2.**
+
 ## M1 torture test script (2026-12-29)
 - Owner has used alpha.38 daily since 2026-12-23 without problems. To verify the M1 promise properly, `tools/m1-torture-test.ps1` + docs/M1_TORTURE_TEST.md: builds long paths, hard names, junctions, a junction loop, a locked file, a 1 GB file, a 600 MB payload and a 100 000-file folder, and checks each result with SHA-256. Covers M1b plan cases 6–12, 16, 17. Script written and syntax-checked. **First run in Windows Sandbox (owner, 22:30):** T1 reported FAIL three times although CluckingFiles had copied the folder correctly – a bug in the script, not in CluckingFiles: the loop variable `$t` overwrote the target path `$T` (PowerShell variable names ignore case). Fixed; the first result file keeps the three false FAILs.
 

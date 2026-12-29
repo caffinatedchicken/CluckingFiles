@@ -15,6 +15,7 @@
 
   Run:  powershell -ExecutionPolicy Bypass -File .\m1-torture-test.ps1
   Optional: -Root D:\somewhere\CF-test   -Other E:\   -Payload 300   -NoMany
+  No second drive? T7 can make a temporary virtual disk (run PowerShell as administrator).
 #>
 param(
   [string]$Root    = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'CF-test'),
@@ -116,11 +117,49 @@ function Remove-Junctions([string]$dir) {
 function Safe-Delete([string]$dir) {
   if (-not (Exists $dir)) { return }
   if ((Split-Path $dir -Leaf) -notlike 'CF-test*') { throw "Refusing to delete $dir (name does not start with CF-test)" }
+  # a virtual disk left attached by an interrupted run would keep its file locked
+  $leftVhd = Join-Path $dir 'CF-test-disk.vhdx'
+  if (Exists $leftVhd) { try { Dismount-DiskImage -ImagePath $leftVhd -ErrorAction Stop | Out-Null } catch { } }
   Remove-Junctions $dir
   [IO.Directory]::Delete((Long $dir), $true)
 }
 
 function Running { @(Get-Process -Name CluckingFiles -ErrorAction SilentlyContinue).Count -gt 0 }
+
+function IsAdmin {
+  ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+# A temporary virtual disk (VHDX) as the "other drive" for T7. Windows' own tools only:
+# diskpart creates the file, the Storage cmdlets attach, initialise and format it.
+$script:Vhd = $null
+function New-TestVhd([int]$mb) {
+  $vhd = Join-Path $Root 'CF-test-disk.vhdx'
+  $label = 'CFTEST' + (Get-Random -Minimum 1000 -Maximum 9999)
+  $dp = Join-Path $env:TEMP "cf-test-diskpart-$Stamp.txt"
+  [IO.File]::WriteAllText($dp, "create vdisk file=`"$vhd`" maximum=$mb type=expandable`r`n")
+  $o = diskpart /s $dp 2>&1; Remove-Item -LiteralPath $dp -Force
+  if (-not (Test-Path -LiteralPath $vhd)) { throw "diskpart kunne ikke lave VHD-filen: $o" }
+  $script:Vhd = $vhd
+  Mount-DiskImage -ImagePath $vhd | Out-Null
+  $disk = Get-DiskImage -ImagePath $vhd | Get-Disk
+  Initialize-Disk -Number $disk.Number -PartitionStyle MBR
+  # format first, letter afterwards – otherwise Explorer may pop up "you need to format the disk"
+  $part = New-Partition -DiskNumber $disk.Number -UseMaximumSize
+  Format-Volume -Partition $part -FileSystem NTFS -NewFileSystemLabel $label -Confirm:$false | Out-Null
+  $part | Add-PartitionAccessPath -AssignDriveLetter
+  $letter = (Get-Partition -DiskNumber $disk.Number | Where-Object DriveLetter | Select-Object -First 1).DriveLetter
+  if (-not $letter) { throw "det virtuelle drev fik intet drevbogstav" }
+  return "$($letter):\"
+}
+function Remove-TestVhd {
+  if (-not $script:Vhd) { return }
+  try { Dismount-DiskImage -ImagePath $script:Vhd | Out-Null } catch { Say "  Kunne ikke afmontere $($script:Vhd): $($_.Exception.Message)" 'Yellow' }
+  if (Test-Path -LiteralPath $script:Vhd) { Remove-Item -LiteralPath $script:Vhd -Force }
+  Say "  Det virtuelle drev er fjernet." 'Green'
+  $script:Vhd = $null
+}
 
 # ---------- start --------------------------------------------------------------
 Say "`nCluckingFiles – M1 torture test" 'Cyan'
@@ -309,10 +348,22 @@ function Test-Cancel {
 
 function Test-Kill {
   if (-not $Other) {
-    Say "`n  T7 kræver et andet drev (USB-stik eller anden disk)." 'Cyan'
-    $script:Other = Read-Host "  Skriv drevet, fx E:\ (tom = spring over)"
+    Say "`n  T7 kræver et andet drev (USB-stik, anden disk – eller et midlertidigt virtuelt drev)." 'Cyan'
+    $script:Other = Read-Host "  Skriv drevet, fx E:\ (tom = intet andet drev)"
   }
-  if (-not $script:Other) { Result 'T7' 'dræbt midt i flytning' 'SKIPPED' 'intet andet drev'; return }
+  if (-not $script:Other) {
+    $mb = [math]::Max(1024, $Payload * 2 + 512)
+    if (-not (Ask "  Skal jeg lave et midlertidigt virtuelt drev på $mb MB til testen (fjernes bagefter)?")) {
+      Result 'T7' 'dræbt midt i flytning' 'SKIPPED' 'intet andet drev'; return
+    }
+    if (-not (IsAdmin)) {
+      Say "  Et virtuelt drev kræver administrator: start PowerShell med 'Kør som administrator' og kør scriptet igen." 'Yellow'
+      Result 'T7' 'dræbt midt i flytning' 'SKIPPED' 'virtuelt drev kræver administrator'; return
+    }
+    Say "  Laver det virtuelle drev …"
+    $script:Other = New-TestVhd $mb
+    Say "  Det virtuelle drev er $($script:Other)" 'Green'
+  }
   if ([IO.Path]::GetPathRoot($script:Other) -eq [IO.Path]::GetPathRoot($Root)) {
     Result 'T7' 'dræbt midt i flytning' 'SKIPPED' 'samme drev som testmappen – en flytning er så bare en omdøbning'; return
   }
@@ -345,6 +396,10 @@ function Test-Kill {
   Wait "T7b Start CluckingFiles igen, og se, hvad den siger om den afbrudte flytning"
   $r = Read-Host "  Hvad viste den? (fx 'genoptag-dialog', 'intet') "
   Result 'T7b' 'efter nedbrud' 'MANUAL' "ejeren så: $r"
+  if ($script:Vhd) {
+    Say "  Luk CluckingFiles' visning af $($script:Other), før drevet fjernes (fx gå til C:\ i højre rude)." 'Cyan'
+    if (Ask "  Fjern det virtuelle drev nu?") { Remove-TestVhd; $script:Other = '' }
+  }
 }
 
 function Test-Many {
@@ -391,7 +446,9 @@ foreach ($test in $tests) {
 $fail = @($script:Results | Where-Object Status -eq 'FAIL').Count
 Say "`nFærdig. FAIL: $fail. Resultat: $Report" $(if ($fail) {'Red'} else {'Green'})
 if (Ask "Ryd op (slet $Root$(if ($Other) {" og $(Join-Path $Other 'CF-test-dest')"}))?") {
+  if ($Other -and (Exists (Join-Path $Other 'CF-test-dest'))) { Safe-Delete (Join-Path $Other 'CF-test-dest') }
+  Remove-TestVhd
   Safe-Delete $Root
-  if ($Other) { Safe-Delete (Join-Path $Other 'CF-test-dest') }
   Say "Ryddet op. Resultatfilen bliver liggende." 'Green'
 }
+if ($script:Vhd) { Say "Bemærk: det virtuelle drev $($script:Other) er stadig monteret ($($script:Vhd)). Kør scriptet igen og ryd op, eller højreklik på drevet i Stifinder → Skub ud." 'Yellow' }

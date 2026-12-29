@@ -21,5 +21,9 @@ links first and only deletes folders named `CF-test*`.
 | T5 | Locked file, no sharing (#12) | file intact at the source, the free files moved |
 | T6 | Cancel mid-copy of a 1 GB file (#10) | no partial file, no `.cluckpart` |
 | T7 | Process killed mid cross-volume move (#11) | every file at source or target with the right hash |
+
+No USB stick or second disk? T7 offers a temporary virtual disk (VHDX, created with `diskpart`, attached and formatted
+with the built-in Storage cmdlets, removed afterwards). That needs PowerShell started as administrator. It is a real
+NTFS volume with its own drive letter, so the move is a real cross-volume copy-verify-delete.
 | T8 | 100 000-file folder | owner's judgement |
 | T9 | Recycle Bin (#16) | file found in the Recycle Bin |

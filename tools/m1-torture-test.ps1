@@ -136,22 +136,39 @@ function IsAdmin {
 $script:Vhd = $null
 function New-TestVhd([int]$mb) {
   $vhd = Join-Path $Root 'CF-test-disk.vhdx'
+  if (Test-Path -LiteralPath $vhd) {          # left over from an earlier attempt
+    try { Dismount-DiskImage -ImagePath $vhd -ErrorAction Stop | Out-Null } catch { }
+    Remove-Item -LiteralPath $vhd -Force
+  }
   $label = 'CFTEST' + (Get-Random -Minimum 1000 -Maximum 9999)
   $dp = Join-Path $env:TEMP "cf-test-diskpart-$Stamp.txt"
   [IO.File]::WriteAllText($dp, "create vdisk file=`"$vhd`" maximum=$mb type=expandable`r`n")
   $o = diskpart /s $dp 2>&1; Remove-Item -LiteralPath $dp -Force
   if (-not (Test-Path -LiteralPath $vhd)) { throw "diskpart kunne ikke lave VHD-filen: $o" }
   $script:Vhd = $vhd
-  Mount-DiskImage -ImagePath $vhd | Out-Null
-  $disk = Get-DiskImage -ImagePath $vhd | Get-Disk
-  Initialize-Disk -Number $disk.Number -PartitionStyle MBR
-  # format first, letter afterwards – otherwise Explorer may pop up "you need to format the disk"
-  $part = New-Partition -DiskNumber $disk.Number -UseMaximumSize
-  Format-Volume -Partition $part -FileSystem NTFS -NewFileSystemLabel $label -Confirm:$false | Out-Null
-  $part | Add-PartitionAccessPath -AssignDriveLetter
-  $letter = (Get-Partition -DiskNumber $disk.Number | Where-Object DriveLetter | Select-Object -First 1).DriveLetter
-  if (-not $letter) { throw "det virtuelle drev fik intet drevbogstav" }
-  return "$($letter):\"
+  try {
+    Mount-DiskImage -ImagePath $vhd | Out-Null
+    # The storage service needs a moment before a newly attached disk can be managed.
+    $disk = $null
+    for ($i = 0; $i -lt 20 -and -not $disk; $i++) {
+      Start-Sleep -Milliseconds 500
+      try { Update-HostStorageCache -ErrorAction Stop } catch { }
+      $d = Get-DiskImage -ImagePath $vhd | Get-Disk -ErrorAction SilentlyContinue
+      if ($d -and (Get-Disk -Number $d.Number -ErrorAction SilentlyContinue)) { $disk = $d }
+    }
+    if (-not $disk) { throw "Windows lod ikke PowerShell styre det virtuelle drev inden for 10 sekunder (i Windows Sandbox kan det være en begrænsning)" }
+    if ($disk.PartitionStyle -eq 'RAW') { $disk = $disk | Initialize-Disk -PartitionStyle MBR -PassThru }
+    # format first, letter afterwards – otherwise Explorer may pop up "you need to format the disk"
+    $part = $disk | New-Partition -UseMaximumSize
+    $part | Format-Volume -FileSystem NTFS -NewFileSystemLabel $label -Confirm:$false | Out-Null
+    $part | Add-PartitionAccessPath -AssignDriveLetter
+    $letter = ($disk | Get-Partition | Where-Object DriveLetter | Select-Object -First 1).DriveLetter
+    if (-not $letter) { throw "det virtuelle drev fik intet drevbogstav" }
+    return "$($letter):\"
+  } catch {
+    Remove-TestVhd    # never leave a half-made disk attached
+    throw
+  }
 }
 function Remove-TestVhd {
   if (-not $script:Vhd) { return }

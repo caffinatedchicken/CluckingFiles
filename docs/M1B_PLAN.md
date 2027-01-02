@@ -55,6 +55,8 @@ Delete to the Recycle Bin: confirm with count and size. Permanent delete: a seco
 `PROGRESS_CANCEL` from the progress routine: Windows deletes the partial target; files already done stay; for a move, sources of finished files are already gone and their copies are complete (that is the point of the order). The report lists exactly what was done.
 
 ### 2.5 After a crash
+> **Moved to M3a (owner, 2027-01-02).** Not built in M1. Torture test T7 proved the safety part (no file lost when killed mid cross-volume move); the journal and recovery dialog come with the transfer engine, which needs the same journal for pause/resume.
+
 At start, an unfinished journal opens a recovery dialog: what finished, which `.cluckpart` files exist, which sources still exist. Options: **resume**, **clean up partial files**, **leave as is**. Nothing is done without the user.
 
 ## 3. Failure cases and how each is tested

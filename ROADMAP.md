@@ -23,7 +23,7 @@ Vision, architecture, security rules, research, milestones.
 - File properties, configurable key bindings.
 
 ## M3 – Power tools
-- **M3a – transfer engine** (`internal/transfer`, GUI-free, reusable by CluckLoader), local provider only: persistent queue, pause/resume also after restart, parallel workers, retry with backoff (retries reported, never hidden), bandwidth limit, speed/ETA, `.cluckpart` temp names, verification, history. See docs/TRANSFER_PLAN.md.
+- **M3a – transfer engine** (`internal/transfer`, GUI-free, reusable by CluckLoader), local provider only: persistent queue, pause/resume also after restart, parallel workers, retry with backoff (retries reported, never hidden), bandwidth limit, speed/ETA, `.cluckpart` temp names, verification, history. **Includes the crash journal and recovery dialog** (resume / clean up partial files / leave as is), moved here from M1b §2.5 by the owner on 2027-01-02: the journal that pause/resume needs is the same journal, so it is built once. See docs/TRANSFER_PLAN.md.
 - **M3b** – queue window, drag and drop between panes, right-click transfer actions.
 - Batch rename with live preview and undo.
 - Folder compare (size, date, optional hash).
